@@ -260,16 +260,7 @@
               </div>
             </div>
 
-            <!-- Tablet-only live samenvattingskaart onder de agenda -->
-            <div id="tablet-focus-card" class="hidden md:block xl:hidden rounded-[28px] bg-[#263244] text-[#FFFFFF] p-5 space-y-3 sticky top-20">
-              <span class="text-[11px] uppercase tracking-wider opacity-75 font-semibold">Snelle Focuskaart</span>
-              <h3 id="tablet-focus-title" class="text-base font-bold leading-snug">Leerdoel uit jouw samenvatting</h3>
-              <p id="tablet-focus-trigger" class="text-xs opacity-80 font-medium"></p>
-              <p id="tablet-focus-summary" class="text-xs leading-relaxed opacity-90"></p>
-              <button id="tablet-focus-open-btn" class="w-full py-2.5 px-3 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold">
-                Open toetsvraag
-              </button>
-            </div>
+
           </div>
 
         </section>
@@ -1498,18 +1489,6 @@
     function updateSidePanels() {
       const g1 = getGoalById(state.activeGoalIds[0]);
       const currentSector = SECTORS[state.sectorIndex % SECTORS.length];
-
-      // Tablet focuskaart
-      const tfTitle = document.getElementById('tablet-focus-title');
-      const tfTrigger = document.getElementById('tablet-focus-trigger');
-      const tfSummary = document.getElementById('tablet-focus-summary');
-      const tfBtn = document.getElementById('tablet-focus-open-btn');
-      if (tfTitle && g1) {
-        tfTitle.textContent = g1.title;
-        tfTrigger.textContent = `${g1.subject} • ${g1.trigger}`;
-        tfSummary.textContent = g1.summary;
-        tfBtn.onclick = () => openGoalModal(g1.id, 'goal-0');
-      }
 
       // Laptop rechter zijbalk
       const rgSub = document.getElementById('rail-goal-subject');
