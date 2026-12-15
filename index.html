@@ -137,7 +137,6 @@
           </div>
           <div>
             <p class="font-bold text-sm tracking-tight">Mijn Assistent</p>
-            <p id="device-mode-label" class="text-[11px] opacity-65">Tablet &bull; 2-koloms</p>
           </div>
         </div>
 
@@ -160,23 +159,14 @@
           </button>
         </nav>
 
-        <!-- Snelle Status & Klok in Zijbalk -->
-        <div class="rounded-2xl bg-[#263244] text-[#FFFFFF] p-4 space-y-2">
-          <div class="flex items-center justify-between text-[11px] opacity-75">
-            <span>Actuele klok</span>
-            <span id="sidebar-sim-badge" class="hidden px-1.5 py-0.5 rounded bg-[#000000] text-[10px]">Simulatie</span>
-          </div>
-          <p id="sidebar-clock" class="text-xl font-mono font-bold tabular-nums">--:--</p>
-          <p id="sidebar-lessons-status" class="text-[11px] opacity-85 leading-snug">Voorbije lessen worden automatisch verborgen.</p>
-        </div>
       </div>
 
       <div class="space-y-2 pt-4 border-t border-[#263244]">
-        <button onclick="openSettingsModal()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[#263244] text-[#FFFFFF] text-xs font-semibold hover:opacity-90 transition flex items-center justify-center gap-2">
-          <span>Instellen &amp; Tijd</span>
+        <button onclick="openSettingsModal()" title="Instellen &amp; Tijd" aria-label="Instellen en tijd" class="w-full h-11 rounded-2xl bg-[#263244] text-[#FFFFFF] hover:opacity-90 transition flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 00.34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 00-1.78.62l-.05.07h-3.4l-.05-.07a1.7 1.7 0 00-1.78-.62l-.08.02-1.7-2.94.06-.06A1.7 1.7 0 009.6 15l-.02-.08-2.94-1.7.02-.08a1.7 1.7 0 00-.62-1.78l-.07-.05v-3.4l.07-.05a1.7 1.7 0 00.62-1.78l-.02-.08 2.94-1.7.06.06a1.7 1.7 0 001.88.34l.08-.02 1.7-2.94.08.02a1.7 1.7 0 001.78-.62l.05-.07h3.4l.05.07a1.7 1.7 0 001.78.62l.08-.02 1.7 2.94-.06.06A1.7 1.7 0 0019.6 9l.02.08 2.94 1.7-.02.08a1.7 1.7 0 00.62 1.78l.07.05v3.4l-.07.05a1.7 1.7 0 00-.62 1.78z" transform="translate(-2 -2) scale(1.08)"/></svg>
         </button>
-        <button onclick="toggleContrastMode()" class="w-full py-2 px-3.5 rounded-2xl border border-[#263244] text-xs font-medium hover:opacity-80 transition">
-          Wissel Zwart / Wit
+        <button onclick="toggleContrastMode()" title="Wissel zwart/wit" aria-label="Wissel zwart en wit" class="w-full h-11 rounded-2xl border border-[#263244] text-[#FFFFFF] hover:opacity-80 transition flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.5 15.5A8.5 8.5 0 018.5 3.5 8.5 8.5 0 1020.5 15.5z"/></svg>
         </button>
       </div>
     </aside>
@@ -298,7 +288,7 @@
         <!-- TAB 3: SECTOR LEREN (Kort en prikkelend richting IB)            -->
         <!-- =============================================================== -->
         <section id="view-sector" class="tab-view hidden fade-in">
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-4 items-start">
+          <div class="grid grid-cols-1 gap-4 items-start">
 
             <!-- Compacte Hoofdkaart -->
             <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-6 space-y-4">
