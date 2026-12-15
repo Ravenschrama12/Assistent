@@ -272,14 +272,15 @@
           </div>
 
           <!-- Op Tablet 2 boekkolommen (md:columns-2), op Telefoon & Laptop 1 rustige leeskolom -->
+          <p id="school-ai-status" class="text-xs opacity-70" aria-live="polite">AI-verhaal wordt geladen zodra Gemini is gekoppeld.</p>
           <article id="book-content" class="book-prose font-serif text-[16px] md:columns-2 xl:columns-1 md:gap-8 opacity-95">
             <!-- Gevuld door JavaScript -->
           </article>
 
           <!-- Boek-voettekst met volgend verhaal -->
           <div class="pt-4 border-t border-[#263244]">
-            <button onclick="nextStory()" class="w-full py-3.5 px-4 rounded-2xl bg-[#FFFFFF] text-[#000000] font-semibold text-sm hover:opacity-90 transition">
-              Volgend verhaal &rarr;
+            <button id="next-story-button" onclick="nextStory()" class="w-full py-3.5 px-4 rounded-2xl bg-[#FFFFFF] text-[#000000] font-semibold text-sm hover:opacity-90 transition">
+              Genereer nieuw AI-verhaal &rarr;
             </button>
           </div>
         </section>
@@ -288,14 +289,15 @@
         <!-- TAB 3: SECTOR LEREN (Kort en prikkelend richting IB)            -->
         <!-- =============================================================== -->
         <section id="view-sector" class="tab-view hidden fade-in">
+          <p id="sector-ai-status" class="text-xs opacity-70 mb-3" aria-live="polite">AI-sector wordt geladen zodra Gemini is gekoppeld.</p>
           <div class="grid grid-cols-1 gap-4 items-start">
 
             <!-- Compacte Hoofdkaart -->
             <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-6 space-y-4">
               <div class="flex items-center justify-between">
                 <span id="sector-counter" class="text-xs uppercase tracking-wider text-[#FFFFFF]/75">Sector 1 / 5 &bull; Investment Banking</span>
-                <button onclick="nextSector()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#000000] text-[#FFFFFF] hover:opacity-90 transition">
-                  Volgende sector &rarr;
+                <button id="next-sector-button" onclick="nextSector()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#000000] text-[#FFFFFF] hover:opacity-90 transition">
+                  Genereer nieuwe sector &rarr;
                 </button>
               </div>
 
@@ -1027,6 +1029,10 @@
       }
     ];
 
+    // Gemini loopt via een beveiligde Cloudflare Worker. Zet hier na deployment de Worker-URL.
+    // Plaats NOOIT de Gemini API-sleutel in deze HTML.
+    const GEMINI_WORKER_URL = 'assistent.raven12schrama.workers.dev/';
+
     // =========================================================================
     // 5. STATE & OPSLAG
     // =========================================================================
@@ -1043,7 +1049,11 @@
       watchlist: [],
       tradeChecks: [false, false, false],
       simulatedTime: '', // Leeg = echte systeemtijd van het apparaat
-      showPastLessons: false
+      showPastLessons: false,
+      aiStoryLoaded: false,
+      aiSectorLoaded: false,
+      aiStory: null,
+      aiSector: null
     };
 
     let currentlyOpenedGoalId = null;
@@ -1125,6 +1135,8 @@
       if (!TAB_ORDER.includes(tabName)) tabName = 'agenda';
       state.activeTab = tabName;
       saveState();
+      if (tabName === 'school' && !state.aiStoryLoaded) generateAIContent('school');
+      if (tabName === 'sector' && !state.aiSectorLoaded) generateAIContent('sector');
 
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
       const activeEl = document.getElementById(`view-${tabName}`);
@@ -1663,15 +1675,15 @@
     // =========================================================================
     function renderSchoolStory() {
       const idx = state.storyIndex % SCHOOL_STORIES.length;
-      const story = SCHOOL_STORIES[idx];
+      const story = state.aiStory || SCHOOL_STORIES[idx];
 
-      document.getElementById('chapter-label').textContent = `Hoofdstuk ${idx + 1} van ${SCHOOL_STORIES.length} • Tuinbouw & Agribusiness`;
-      document.getElementById('chapter-readtime').textContent = story.readTime;
+      document.getElementById('chapter-label').textContent = state.aiStory ? 'AI-gegenereerd • Tuinbouw & Agribusiness' : `Hoofdstuk ${idx + 1} van ${SCHOOL_STORIES.length} • Tuinbouw & Agribusiness`;
+      document.getElementById('chapter-readtime').textContent = story.readTime || 'Leestijd: circa 5 min';
       document.getElementById('story-title').textContent = story.title;
 
-      document.getElementById('book-content').innerHTML = story.paragraphs
-        .map(p => `<p>${escapeHTML(p)}</p>`)
-        .join('');
+      document.getElementById('book-content').innerHTML = (story.paragraphs || []).map(p => `<p>${escapeHTML(p)}</p>`).join('');
+      const schoolStatus = document.getElementById('school-ai-status');
+      if (schoolStatus && state.aiStory) schoolStatus.textContent = 'Nieuw verhaal gemaakt door Gemini.';
 
       // Laptop rechterkolom: Hoofdstuklijst & kernpunten
       const chList = document.getElementById('desktop-chapter-list');
@@ -1685,7 +1697,7 @@
       }
 
       const takeawaysEl = document.getElementById('desktop-story-takeaways');
-      if (takeawaysEl) {
+      if (takeawaysEl && story.takeaways) {
         takeawaysEl.innerHTML = story.takeaways
           .map(item => `<li class="flex items-start gap-2"><span class="font-bold">&bull;</span><span>${escapeHTML(item)}</span></li>`)
           .join('');
@@ -1701,20 +1713,19 @@
     }
 
     function nextStory() {
-      state.storyIndex = (state.storyIndex + 1) % SCHOOL_STORIES.length;
-      saveState();
-      renderSchoolStory();
-      renderAgenda();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      state.aiStoryLoaded = false;
+      state.aiStory = null;
+      generateAIContent('school');
     }
+
 
     // =========================================================================
     // 10. SECTOR LEREN & WATCHLIST
     // =========================================================================
     function renderSector() {
       const idx = state.sectorIndex % SECTORS.length;
-      const sector = SECTORS[idx];
-      document.getElementById('sector-counter').textContent = `Sector ${idx + 1} / ${SECTORS.length} • Investment Banking`;
+      const sector = state.aiSector || SECTORS[idx];
+      document.getElementById('sector-counter').textContent = state.aiSector ? 'AI-GEGENEREERDE SECTOR • INVESTMENT BANKING' : `Sector ${idx + 1} / ${SECTORS.length} • Investment Banking`;
       document.getElementById('sector-headline').textContent = sector.headline;
       document.getElementById('sector-intro').textContent = sector.intro;
       document.getElementById('sector-why').textContent = sector.why;
@@ -1722,12 +1733,51 @@
     }
 
     function nextSector() {
-      state.sectorIndex = (state.sectorIndex + 1) % SECTORS.length;
-      saveState();
-      renderSector();
-      renderAgenda();
-      updateSidePanels();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      state.aiSectorLoaded = false;
+      state.aiSector = null;
+      generateAIContent('sector');
+    }
+
+    async function generateAIContent(type) {
+      const isSchool = type === 'school';
+      const status = document.getElementById(isSchool ? 'school-ai-status' : 'sector-ai-status');
+      const button = document.getElementById(isSchool ? 'next-story-button' : 'next-sector-button');
+      if (!GEMINI_WORKER_URL || GEMINI_WORKER_URL.includes('VUL_HIER')) {
+        if (status) status.textContent = 'Gemini is nog niet gekoppeld. Stel eerst de Cloudflare Worker in en vul daarna de Worker-URL in de HTML in.';
+        return;
+      }
+      if (status) status.textContent = 'Gemini maakt nieuwe inhoud…';
+      if (button) { button.disabled = true; button.textContent = 'Bezig met genereren…'; button.classList.add('opacity-60'); }
+      try {
+        const response = await fetch(GEMINI_WORKER_URL.replace(/\/$/, '') + '/generate', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type, context: isSchool ? 'Tuinbouw, agribusiness, agrologistiek, bodem, water, bemesting, plant en interne logistiek. Schrijf leerzaam en als een vloeiend hoofdstuk.' : 'Investment banking en sectoranalyse. Kies een interessante sector en leg uit hoe de waardeketen, verdienmodellen, concurrentievoordelen, risico’s en beursgenoteerde bedrijven werken.' })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Gemini-aanvraag mislukt.');
+        if (isSchool) {
+          if (!data.title || !Array.isArray(data.paragraphs)) throw new Error('Gemini gaf geen geldig verhaal terug.');
+          state.aiStory = { title: data.title, paragraphs: data.paragraphs, readTime: data.readTime || 'Leestijd: circa 5 min', shortName: data.title, takeaways: data.takeaways || [] };
+          state.aiStoryLoaded = true;
+          renderSchoolStory();
+          if (status) status.textContent = 'Nieuw verhaal gemaakt door Gemini.';
+        } else {
+          if (!data.headline || !data.intro || !data.why) throw new Error('Gemini gaf geen geldige sector terug.');
+          state.aiSector = data;
+          state.aiSectorLoaded = true;
+          document.getElementById('sector-headline').textContent = data.headline;
+          document.getElementById('sector-intro').textContent = data.intro;
+          document.getElementById('sector-why').textContent = data.why;
+          document.getElementById('sector-counter').textContent = 'AI-GEGENEREERDE SECTOR • INVESTMENT BANKING';
+          if (status) status.textContent = 'Nieuwe sectoranalyse gemaakt door Gemini.';
+        }
+        saveState();
+      } catch (error) {
+        console.error(error);
+        if (status) status.textContent = `Genereren mislukt: ${error.message}`;
+      } finally {
+        if (button) { button.disabled = false; button.textContent = isSchool ? 'Genereer nieuw AI-verhaal →' : 'Genereer nieuwe sector →'; button.classList.remove('opacity-60'); }
+      }
     }
 
     function saveToWatchlist() {
@@ -1736,7 +1786,7 @@
         showToast('Schrijf eerst een korte observatie');
         return;
       }
-      const sector = SECTORS[state.sectorIndex % SECTORS.length];
+      const sector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
       state.watchlist.unshift({
         id: Date.now(),
         sector: sector.headline.replace('Kijk eens naar ', ''),
@@ -1847,6 +1897,8 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
+      // De app opent altijd op de dagagenda, ook als eerder een andere tab openstond.
+      state.activeTab = 'agenda';
       // Selecteer automatisch vandaag als die in het rooster zit
       const realToday = getEffectiveNow().todayIso;
       const foundTodayIdx = SCHEDULE_DAYS.findIndex(d => d.iso === realToday);
