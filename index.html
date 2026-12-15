@@ -27,16 +27,42 @@
   </script>
   <style>
     /* Strikt kleurenpalet: #000000, #FFFFFF en #263244 */
+    :root {
+      --bg-main: #000000;
+      --fg-main: #FFFFFF;
+      --accent-slate: #263244;
+      --border-strong: #FFFFFF;
+    }
+    body.light-mode {
+      --bg-main: #FFFFFF;
+      --fg-main: #000000;
+      --accent-slate: #263244;
+      --border-strong: #000000;
+    }
+
     body {
-      background-color: #000000;
-      color: #FFFFFF;
+      background-color: var(--bg-main);
+      color: var(--fg-main);
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
     }
-    body.light-mode {
-      background-color: #FFFFFF;
-      color: #000000;
+
+    .surface-main {
+      background-color: var(--bg-main);
+      color: var(--fg-main);
     }
+    .surface-header {
+      background-color: color-mix(in srgb, var(--bg-main) 94%, transparent);
+      color: var(--fg-main);
+    }
+    .border-strong {
+      border-color: var(--border-strong);
+    }
+    .btn-contrast {
+      background-color: var(--fg-main);
+      color: var(--bg-main);
+    }
+
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -52,8 +78,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .book-prose p {
-      margin-bottom: 1.4rem;
-      line-height: 1.88;
+      margin-bottom: 1.45rem;
+      line-height: 1.9;
     }
     .book-prose p:first-of-type::first-letter {
       float: left;
@@ -63,247 +89,400 @@
       padding-top: 0.2rem;
       font-weight: 600;
     }
+
+    /* Responsieve verfijning voor telefoon, tablet en laptop */
+    #app-shell { min-height: 100svh; }
+    #feed-container { min-width: 0; }
+    #agenda-frame > div { min-width: 0; }
+    @media (max-width: 767px) {
+      #app-shell { width: 100%; max-width: 480px; }
+      #feed-container { padding-left: 14px; padding-right: 14px; }
+      #agenda-frame { border-radius: 22px; }
+      #agenda-frame > div { padding: 16px 14px; gap: 10px; }
+      #agenda-frame > div > span { white-space: nowrap; font-size: 11px; }
+      #current-date-label { font-size: 15px; }
+      #timer-display { font-size: 12px; }
+      #bottom-nav button { min-width: 0; padding-left: 8px; padding-right: 8px; }
+      #bottom-nav button span { font-size: 10px; }
+      #book-content { columns: 1; }
+    }
+    @media (min-width: 768px) and (max-width: 1199px) {
+      #app-shell { max-width: 960px; }
+      #feed-container { padding-left: 20px; padding-right: 20px; }
+      #agenda-frame { border-radius: 26px; }
+    }
+    @media (min-width: 1200px) {
+      #app-shell { max-width: 1380px; }
+      #feed-container { padding-left: 28px; padding-right: 28px; }
+      #agenda-frame { border-radius: 30px; }
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center bg-[#000000] text-[#FFFFFF] font-sans antialiased">
+<body class="min-h-screen font-sans antialiased surface-main">
 
   <!-- Toast melding -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#FFFFFF] text-[#000000] border border-[#263244] text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
     Opgeslagen!
   </div>
 
-  <!-- Gecentreerde Instagram-stijl Container -->
-  <div id="app-shell" class="w-full max-w-[480px] min-h-screen flex flex-col bg-[#000000] text-[#FFFFFF] relative">
+  <!-- Responsieve Shell: Telefoon (1-kolom), Tablet (2-koloms), Laptop (3-koloms Command Center) -->
+  <div id="app-shell" class="w-full mx-auto max-w-[480px] md:max-w-[960px] xl:max-w-[1380px] min-h-screen flex flex-col md:grid md:grid-cols-[210px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_340px] bg-[#000000] text-[#FFFFFF] relative">
 
-    <!-- Minimalistische Top Header -->
-    <header id="top-header" class="sticky top-0 z-30 bg-[#000000]/95 backdrop-blur-md border-b border-[#263244] px-4 h-14 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-7 h-7 rounded-full bg-[#263244] border border-[#FFFFFF]/30 flex items-center justify-center text-[#FFFFFF] font-bold text-xs">
-          AI
+    <!-- TABLET & LAPTOP LINKER ZIJBALK -->
+    <aside id="desktop-sidebar" class="hidden md:flex flex-col justify-between sticky top-0 h-screen border-r border-[#263244] p-5 bg-inherit">
+      <div class="space-y-6">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-2xl bg-[#263244] border border-[#FFFFFF]/30 flex items-center justify-center text-[#FFFFFF] font-bold text-xs">
+            AI
+          </div>
+          <div>
+            <p class="font-bold text-sm tracking-tight">Mijn Assistent</p>
+            <p id="device-mode-label" class="text-[11px] opacity-65">Tablet &bull; 2-koloms</p>
+          </div>
         </div>
-        <span id="header-page-title" class="font-semibold text-sm tracking-tight">Dagagenda</span>
+
+        <nav class="space-y-1.5">
+          <button id="side-nav-agenda" onclick="switchTab('agenda')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition text-left">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>Dagagenda</span>
+          </button>
+          <button id="side-nav-school" onclick="switchTab('school')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition text-left">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Schoolverhaal</span>
+          </button>
+          <button id="side-nav-sector" onclick="switchTab('sector')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition text-left">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+            <span>Sector Leren</span>
+          </button>
+          <button id="side-nav-news" onclick="switchTab('news')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition text-left">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span>Trade News</span>
+          </button>
+        </nav>
+
+        <!-- Snelle Status & Klok in Zijbalk -->
+        <div class="rounded-2xl bg-[#263244] text-[#FFFFFF] p-4 space-y-2">
+          <div class="flex items-center justify-between text-[11px] opacity-75">
+            <span>Actuele klok</span>
+            <span id="sidebar-sim-badge" class="hidden px-1.5 py-0.5 rounded bg-[#000000] text-[10px]">Simulatie</span>
+          </div>
+          <p id="sidebar-clock" class="text-xl font-mono font-bold tabular-nums">--:--</p>
+          <p id="sidebar-lessons-status" class="text-[11px] opacity-85 leading-snug">Voorbije lessen worden automatisch verborgen.</p>
+        </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <!-- Instellingen voor rustpauze & nieuwe leerdoelen trekken -->
-        <button onclick="openSettingsModal()" title="Pas pauze aan of trek nieuwe leerdoelen" class="px-3 py-1.5 rounded-full bg-[#263244] text-[#FFFFFF] text-xs font-medium hover:opacity-90 transition flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
-          <span>Instellen</span>
+      <div class="space-y-2 pt-4 border-t border-[#263244]">
+        <button onclick="openSettingsModal()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[#263244] text-[#FFFFFF] text-xs font-semibold hover:opacity-90 transition flex items-center justify-center gap-2">
+          <span>Instellen &amp; Tijd</span>
         </button>
-
-        <!-- Wissel tussen Zwart (#000000) en Wit (#FFFFFF) achtergrond -->
-        <button onclick="toggleContrastMode()" title="Wissel zwart/wit thema" class="w-8 h-8 rounded-full bg-[#263244] text-[#FFFFFF] flex items-center justify-center hover:opacity-90 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+        <button onclick="toggleContrastMode()" class="w-full py-2 px-3.5 rounded-2xl border border-[#263244] text-xs font-medium hover:opacity-80 transition">
+          Wissel Zwart / Wit
         </button>
       </div>
-    </header>
+    </aside>
 
-    <!-- Main Feed Container -->
-    <main id="feed-container" class="flex-1 px-4 pt-5 pb-24">
+    <!-- MIDDEN KOLOM (Telefoon Feed / Tablet Hoofdkolom / Laptop Center) -->
+    <div class="flex flex-col min-h-screen min-w-0">
 
-      <!-- =============================================================== -->
-      <!-- TAB 1: DAGAGENDA (Volledig CSV-rooster, werk, voetbal & taken)  -->
-      <!-- =============================================================== -->
-      <section id="view-agenda" class="tab-view fade-in space-y-3.5">
-
-        <!-- Datum navigatie + 30 min focustimer -->
-        <div class="px-1 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <button onclick="changeDay(-1)" id="prev-day-btn" title="Vorige dag" class="w-8 h-8 rounded-full bg-[#263244] text-[#FFFFFF] flex items-center justify-center text-sm font-bold hover:opacity-90 transition disabled:opacity-30">
-              &larr;
-            </button>
-            <div class="px-1">
-              <h1 id="current-date-label" class="text-base font-bold tracking-tight leading-tight">Dinsdag 15 december</h1>
-              <p id="current-day-badge" class="text-[11px] opacity-70">Schooldag &bull; Voetbalavond</p>
-            </div>
-            <button onclick="changeDay(1)" id="next-day-btn" title="Volgende dag" class="w-8 h-8 rounded-full bg-[#263244] text-[#FFFFFF] flex items-center justify-center text-sm font-bold hover:opacity-90 transition disabled:opacity-30">
-              &rarr;
-            </button>
+      <!-- Minimalistische Top Header -->
+      <header id="top-header" class="sticky top-0 z-30 bg-[#000000]/95 backdrop-blur-md border-b border-[#263244] px-4 md:px-6 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="md:hidden w-7 h-7 rounded-full bg-[#263244] border border-[#FFFFFF]/30 flex items-center justify-center text-[#FFFFFF] font-bold text-xs">
+            AI
           </div>
-
-          <div class="flex items-center gap-2 bg-[#263244] text-[#FFFFFF] px-3 py-1.5 rounded-full text-xs shrink-0">
-            <span id="timer-display" class="font-mono font-semibold tabular-nums">30:00</span>
-            <button id="timer-btn" onclick="toggleTimer()" class="underline font-semibold">Start</button>
-            <button onclick="resetTimer()" title="Reset" class="opacity-75 hover:opacity-100">&#8634;</button>
-          </div>
+          <span id="header-page-title" class="font-semibold text-sm md:text-base tracking-tight">Dagagenda</span>
+          <span id="header-device-pill" class="hidden md:inline-block xl:hidden text-[11px] px-2.5 py-0.5 rounded-full bg-[#263244] text-[#FFFFFF]">Tablet Weergave</span>
+          <span class="hidden xl:inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-[#263244] text-[#FFFFFF]">Laptop Command Center</span>
         </div>
 
-        <!-- Eén groot afgerond kader over de hele dag -->
-        <div id="agenda-frame" class="rounded-[34px] border-2 border-[#FFFFFF] bg-[#000000] overflow-hidden divide-y divide-[#263244]">
-          <!-- Dynamisch gevuld door renderAgenda() -->
-        </div>
+        <div class="flex items-center gap-2">
+          <span id="header-live-clock" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-[#263244] text-[#FFFFFF] tabular-nums">--:--</span>
 
-        <!-- Snelle knop om 2 verse leerdoelen uit je samenvattingen te trekken -->
-        <div class="flex items-center justify-between px-2 pt-1 text-xs opacity-75">
-          <span>Leerdoelen uit jouw 3 samenvattingen</span>
-          <button onclick="drawNewGoalsForDay()" class="underline font-semibold hover:opacity-100">
-            Nieuwe leerdoelen trekken &#8635;
+          <!-- Instellingen voor rustpauze, simulatietijd & leerdoelen -->
+          <button onclick="openSettingsModal()" title="Pas pauze aan, simuleer tijd of trek nieuwe leerdoelen" class="px-3 py-1.5 rounded-full bg-[#263244] text-[#FFFFFF] text-xs font-medium hover:opacity-90 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+            <span class="md:hidden">Instellen</span>
+          </button>
+
+          <!-- Wissel tussen Zwart (#000000) en Wit (#FFFFFF) achtergrond -->
+          <button onclick="toggleContrastMode()" title="Wissel zwart/wit thema" class="md:hidden w-8 h-8 rounded-full bg-[#263244] text-[#FFFFFF] flex items-center justify-center hover:opacity-90 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
           </button>
         </div>
+      </header>
 
-      </section>
+      <!-- Main Feed Container -->
+      <main id="feed-container" class="flex-1 px-4 md:px-6 pt-5 pb-24 md:pb-10">
 
-      <!-- =============================================================== -->
-      <!-- TAB 2: SCHOOLVERHAAL (1 vloeiend boek over tuinbouwketens)      -->
-      <!-- =============================================================== -->
-      <section id="view-school" class="tab-view hidden fade-in space-y-5">
+        <!-- =============================================================== -->
+        <!-- TAB 1: DAGAGENDA (Tijdgestuurde lessen + altijd zichtbare taken) -->
+        <!-- =============================================================== -->
+        <section id="view-agenda" class="tab-view fade-in space-y-4">
 
-        <!-- Boekhoofdstuk Header -->
-        <div class="border-b border-[#263244] pb-4 space-y-1.5">
-          <div class="flex items-center justify-between text-xs opacity-70">
-            <span id="chapter-label">Hoofdstuk 1 van 4 &bull; Tuinbouw &amp; Agribusiness</span>
-            <span id="chapter-readtime">Leestijd: 4 min</span>
+          <!-- Datum navigatie + 30 min focustimer -->
+          <div class="px-1 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeDay(-1)" id="prev-day-btn" title="Vorige dag" class="w-8 h-8 rounded-full bg-[#263244] text-[#FFFFFF] flex items-center justify-center text-sm font-bold hover:opacity-90 transition disabled:opacity-30">
+                &larr;
+              </button>
+              <div class="px-1">
+                <h1 id="current-date-label" class="text-base md:text-lg font-bold tracking-tight leading-tight">Dinsdag 15 december</h1>
+                <p id="current-day-badge" class="text-[11px] opacity-70">Schooldag &bull; Voetbalavond</p>
+              </div>
+              <button onclick="changeDay(1)" id="next-day-btn" title="Volgende dag" class="w-8 h-8 rounded-full bg-[#263244] text-[#FFFFFF] flex items-center justify-center text-sm font-bold hover:opacity-90 transition disabled:opacity-30">
+                &rarr;
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 bg-[#263244] text-[#FFFFFF] px-3 py-1.5 rounded-full text-xs shrink-0">
+              <span id="timer-display" class="font-mono font-semibold tabular-nums">30:00</span>
+              <button id="timer-btn" onclick="toggleTimer()" class="underline font-semibold">Start</button>
+              <button onclick="resetTimer()" title="Reset" class="opacity-75 hover:opacity-100">&#8634;</button>
+            </div>
           </div>
-          <h2 id="story-title" class="text-2xl font-bold tracking-tight pt-1">
-            De Tulp &mdash; Van bol in de kou tot veilingklok
-          </h2>
-        </div>
 
-        <!-- Eén vloeiend boekverhaal zonder losse kaarten of tabellen -->
-        <article id="book-content" class="book-prose font-serif text-[16px] opacity-95">
-          <!-- Gevuld door JavaScript -->
-        </article>
+          <!-- Tablet 2-koloms splitsing: Agenda links + Directe Leerkaart preview rechts -->
+          <div class="md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(220px,0.8fr)] xl:grid-cols-1 gap-4 items-start">
+            <div class="space-y-3">
+              <!-- Eén groot afgerond kader over de dag -->
+              <div id="agenda-frame" class="rounded-[34px] border-2 border-[#FFFFFF] bg-[#000000] overflow-hidden divide-y divide-[#263244]">
+                <!-- Dynamisch gevuld door renderAgenda() -->
+              </div>
 
-        <!-- Boek-voettekst met volgend verhaal -->
-        <div class="pt-4 border-t border-[#263244]">
-          <button onclick="nextStory()" class="w-full py-3.5 px-4 rounded-2xl bg-[#FFFFFF] text-[#000000] font-semibold text-sm hover:opacity-90 transition">
-            Volgend verhaal &rarr;
-          </button>
-        </div>
-      </section>
+              <!-- Onderste balk met toggle voor voorbije lessen & nieuwe leerdoelen -->
+              <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-1 text-xs opacity-80">
+                <button id="toggle-past-btn" onclick="toggleShowPastLessons()" class="hidden underline font-medium hover:opacity-100">
+                  Toon voorbije lessen
+                </button>
+                <button onclick="drawNewGoalsForDay()" class="underline font-semibold hover:opacity-100 ml-auto">
+                  Nieuwe leerdoelen trekken &#8635;
+                </button>
+              </div>
+            </div>
 
-      <!-- =============================================================== -->
-      <!-- TAB 3: SECTOR LEREN (Kort en prikkelend richting IB)            -->
-      <!-- =============================================================== -->
-      <section id="view-sector" class="tab-view hidden fade-in space-y-4">
+            <!-- Tablet-only live samenvattingskaart naast de agenda -->
+            <div id="tablet-focus-card" class="hidden md:block xl:hidden rounded-[28px] bg-[#263244] text-[#FFFFFF] p-5 space-y-3 sticky top-20">
+              <span class="text-[11px] uppercase tracking-wider opacity-75 font-semibold">Snelle Focuskaart</span>
+              <h3 id="tablet-focus-title" class="text-base font-bold leading-snug">Leerdoel uit jouw samenvatting</h3>
+              <p id="tablet-focus-trigger" class="text-xs opacity-80 font-medium"></p>
+              <p id="tablet-focus-summary" class="text-xs leading-relaxed opacity-90"></p>
+              <button id="tablet-focus-open-btn" class="w-full py-2.5 px-3 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold">
+                Open toetsvraag
+              </button>
+            </div>
+          </div>
 
-        <!-- Compacte Hoofdkaart -->
-        <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-6 space-y-4">
-          <div class="flex items-center justify-between">
-            <span id="sector-counter" class="text-xs uppercase tracking-wider text-[#FFFFFF]/75">Sector 1 / 5 &bull; Investment Banking</span>
-            <button onclick="nextSector()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#000000] text-[#FFFFFF] hover:opacity-90 transition">
-              Volgende sector &rarr;
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: SCHOOLVERHAAL (1 vloeiend boek over tuinbouwketens)      -->
+        <!-- =============================================================== -->
+        <section id="view-school" class="tab-view hidden fade-in space-y-5">
+
+          <!-- Boekhoofdstuk Header -->
+          <div class="border-b border-[#263244] pb-4 space-y-1.5">
+            <div class="flex items-center justify-between text-xs opacity-70">
+              <span id="chapter-label">Hoofdstuk 1 van 4 &bull; Tuinbouw &amp; Agribusiness</span>
+              <span id="chapter-readtime">Leestijd: 4 min</span>
+            </div>
+            <h2 id="story-title" class="text-2xl md:text-3xl font-bold tracking-tight pt-1">
+              De Tulp &mdash; Van bol in de kou tot veilingklok
+            </h2>
+          </div>
+
+          <!-- Op Tablet 2 boekkolommen (md:columns-2), op Telefoon & Laptop 1 rustige leeskolom -->
+          <article id="book-content" class="book-prose font-serif text-[16px] md:columns-2 xl:columns-1 md:gap-8 opacity-95">
+            <!-- Gevuld door JavaScript -->
+          </article>
+
+          <!-- Boek-voettekst met volgend verhaal -->
+          <div class="pt-4 border-t border-[#263244]">
+            <button onclick="nextStory()" class="w-full py-3.5 px-4 rounded-2xl bg-[#FFFFFF] text-[#000000] font-semibold text-sm hover:opacity-90 transition">
+              Volgend verhaal &rarr;
             </button>
           </div>
+        </section>
 
-          <h2 id="sector-headline" class="text-2xl font-bold tracking-tight">
-            Kijk eens naar AI &amp; Datacenter Infrastructuur
-          </h2>
+        <!-- =============================================================== -->
+        <!-- TAB 3: SECTOR LEREN (Kort en prikkelend richting IB)            -->
+        <!-- =============================================================== -->
+        <section id="view-sector" class="tab-view hidden fade-in">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-4 items-start">
 
-          <!-- Korte introductie -->
-          <div class="pt-2 border-t border-[#FFFFFF]/15 space-y-1.5">
-            <p class="text-xs font-semibold uppercase tracking-wider text-[#FFFFFF]/75">Korte introductie</p>
-            <p id="sector-intro" class="text-sm text-[#FFFFFF] leading-relaxed">
-              Artificial Intelligence draait achter de schermen op enorme datacenters, gespecialiseerde AI-chips, koelsystemen en hoogspanningsnetwerken. Terwijl softwarebedrijven strijden om gebruikers, bouwen infrastructuurspelers de fysieke ruggengraat die elk AI-model nodig heeft om te draaien.
-            </p>
-          </div>
+            <!-- Compacte Hoofdkaart -->
+            <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <span id="sector-counter" class="text-xs uppercase tracking-wider text-[#FFFFFF]/75">Sector 1 / 5 &bull; Investment Banking</span>
+                <button onclick="nextSector()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#000000] text-[#FFFFFF] hover:opacity-90 transition">
+                  Volgende sector &rarr;
+                </button>
+              </div>
 
-          <!-- Waarom jij je hierin moet verdiepen -->
-          <div class="pt-3 border-t border-[#FFFFFF]/15 space-y-1.5">
-            <p class="text-xs font-semibold uppercase tracking-wider text-[#FFFFFF]/75">Waarom jij je hierin moet verdiepen</p>
-            <p id="sector-why" class="text-sm text-[#FFFFFF] leading-relaxed">
-              Hier vloeit momenteel honderden miljarden aan institutioneel kapitaal naartoe. Als toekomstig investment banker leer je hier het cruciale verschil tussen bedrijven met een echte 'moat' (zoals chipmachines of datacenters met schaarse stroomaansluitingen) en tijdelijke software-hype zonder prijskracht.
-            </p>
-          </div>
+              <h2 id="sector-headline" class="text-2xl font-bold tracking-tight">
+                Kijk eens naar AI &amp; Datacenter Infrastructuur
+              </h2>
 
-          <div class="pt-2">
-            <button onclick="startFocusFromTab()" class="w-full py-3 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-semibold text-xs hover:opacity-90 transition">
-              Start 30 min verdiepingstimer
-            </button>
-          </div>
-        </div>
+              <!-- Korte introductie -->
+              <div class="pt-2 border-t border-[#FFFFFF]/15 space-y-1.5">
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#FFFFFF]/75">Korte introductie</p>
+                <p id="sector-intro" class="text-sm text-[#FFFFFF] leading-relaxed">
+                  Artificial Intelligence draait achter de schermen op enorme datacenters, gespecialiseerde AI-chips, koelsystemen en hoogspanningsnetwerken. Terwijl softwarebedrijven strijden om gebruikers, bouwen infrastructuurspelers de fysieke ruggengraat die elk AI-model nodig heeft om te draaien.
+                </p>
+              </div>
 
-        <!-- Jouw 30-minuten observatie -->
-        <div class="rounded-[26px] border border-[#263244] p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <p class="text-sm font-bold">Jouw 30-minuten observatie</p>
-            <span class="text-[11px] opacity-65">Lokaal opgeslagen</span>
-          </div>
-          <textarea id="sector-note-input" rows="3" placeholder="Welk bedrijf in deze sector viel je op en waarom vertrouw je hun verdienmodel wel of niet?" class="w-full rounded-2xl bg-[#263244]/40 border border-[#263244] p-3 text-sm focus:outline-none focus:border-[#FFFFFF]"></textarea>
-          <button onclick="saveToWatchlist()" class="w-full py-2.5 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-semibold text-xs hover:opacity-90 transition">
-            Observatie opslaan
-          </button>
-          <div id="watchlist-items" class="space-y-2 pt-1"></div>
-        </div>
+              <!-- Waarom jij je hierin moet verdiepen -->
+              <div class="pt-3 border-t border-[#FFFFFF]/15 space-y-1.5">
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#FFFFFF]/75">Waarom jij je hierin moet verdiepen</p>
+                <p id="sector-why" class="text-sm text-[#FFFFFF] leading-relaxed">
+                  Hier vloeit momenteel honderden miljarden aan institutioneel kapitaal naartoe. Als toekomstig investment banker leer je hier het cruciale verschil tussen bedrijven met een echte 'moat' (zoals chipmachines of datacenters met schaarse stroomaansluitingen) en tijdelijke software-hype zonder prijskracht.
+                </p>
+              </div>
 
-      </section>
-
-      <!-- =============================================================== -->
-      <!-- TAB 4: TRADE NEWS (Nasdaq Focus — 15 dec 2026)                  -->
-      <!-- =============================================================== -->
-      <section id="view-news" class="tab-view hidden fade-in space-y-4">
-
-        <!-- Marktstatus Banner -->
-        <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-5 space-y-2.5">
-          <div class="flex items-center justify-between text-xs text-[#FFFFFF]/75">
-            <span>Nasdaq Briefing &bull; Di 15 dec 2026</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#FFFFFF] font-semibold">VIX 24,61</span>
-          </div>
-          <h2 class="text-xl font-bold tracking-tight">Nasdaq 23.308,75 (-1,18%) &rarr; Futures +0,7%</h2>
-          <p class="text-xs text-[#FFFFFF]/85 leading-relaxed">
-            Na een zwakkere maandag veren pre-market futures vandaag op. Verhoogde volatiliteit (VIX rond 24,6) vraagt om strak risicobeheer rondom de Amerikaanse opening.
-          </p>
-        </div>
-
-        <!-- 3 Kernpunten voor vandaag -->
-        <div class="space-y-3">
-          <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
-            <div class="flex items-center justify-between text-[11px] opacity-70">
-              <span>1. MACRO-TRIGGER</span>
-              <span>14:30 CET</span>
+              <div class="pt-2">
+                <button onclick="startFocusFromTab()" class="w-full py-3 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-semibold text-xs hover:opacity-90 transition">
+                  Start 30 min verdiepingstimer
+                </button>
+              </div>
             </div>
-            <h3 class="text-sm font-bold">Amerikaanse PPI-inflatiecijfers</h3>
-            <p class="text-xs opacity-85 leading-relaxed">
-              Producentenprijzen (PPI) geven direct richting aan de Amerikaanse 10-jaarsrente en Fed-verwachtingen. Een hoger dan verwacht cijfer zet groeiaandelen op de Nasdaq direct onder druk.
-            </p>
-          </article>
 
-          <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
-            <div class="flex items-center justify-between text-[11px] opacity-70">
-              <span>2. TECH &amp; INDEX FLOW</span>
-              <span>NASDAQ: ANT</span>
+            <!-- Jouw 30-minuten observatie -->
+            <div class="rounded-[26px] border border-[#263244] p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <p class="text-sm font-bold">Jouw 30-minuten observatie</p>
+                <span class="text-[11px] opacity-65">Lokaal opgeslagen</span>
+              </div>
+              <textarea id="sector-note-input" rows="4" placeholder="Welk bedrijf in deze sector viel je op en waarom vertrouw je hun verdienmodel wel of niet?" class="w-full rounded-2xl bg-[#263244]/40 border border-[#263244] p-3 text-sm focus:outline-none focus:border-[#FFFFFF]"></textarea>
+              <button onclick="saveToWatchlist()" class="w-full py-2.5 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-semibold text-xs hover:opacity-90 transition">
+                Observatie opslaan
+              </button>
+              <div id="watchlist-items" class="space-y-2 pt-1"></div>
             </div>
-            <h3 class="text-sm font-bold">Anthropic lock-up afloop richting Nasdaq-100</h3>
-            <p class="text-xs opacity-85 leading-relaxed">
-              Tot 303 miljoen aandelen worden vrij verhandelbaar in aanloop naar de opname in de Nasdaq-100 op 21 december. Verwacht extra volume en schommelingen in AI-gerelateerde namen.
-            </p>
-          </article>
 
-          <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
-            <div class="flex items-center justify-between text-[11px] opacity-70">
-              <span>3. CLOUD &amp; SEMIS</span>
-              <span>ORCL / NVDA</span>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 4: TRADE NEWS (Nasdaq Focus — 15 dec 2026)                  -->
+        <!-- =============================================================== -->
+        <section id="view-news" class="tab-view hidden fade-in space-y-4">
+
+          <!-- Marktstatus Banner -->
+          <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-5 space-y-2.5">
+            <div class="flex items-center justify-between text-xs text-[#FFFFFF]/75">
+              <span>Nasdaq Briefing &bull; Di 15 dec 2026</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#FFFFFF] font-semibold">VIX 24,61</span>
             </div>
-            <h3 class="text-sm font-bold">Oracle (+38% cloudgroei) steunt sentiment, Nvidia onder vergrootglas</h3>
-            <p class="text-xs opacity-85 leading-relaxed">
-              Sterke cloudvraag bij Oracle bewijst dat AI-investeringen doorlopen, terwijl handelaren scherp letten op export- en handelsnieuws rond Nvidia.
+            <h2 class="text-xl font-bold tracking-tight">Nasdaq 23.308,75 (-1,18%) &rarr; Futures +0,7%</h2>
+            <p class="text-xs text-[#FFFFFF]/85 leading-relaxed">
+              Na een zwakkere maandag veren pre-market futures vandaag op. Verhoogde volatiliteit (VIX rond 24,6) vraagt om strak risicobeheer rondom de Amerikaanse opening.
             </p>
-          </article>
+          </div>
+
+          <!-- Op Tablet 2-koloms grid voor nieuws & rem -->
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-3">
+            <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] opacity-70">
+                <span>1. MACRO-TRIGGER</span>
+                <span>14:30 CET</span>
+              </div>
+              <h3 class="text-sm font-bold">Amerikaanse PPI-inflatiecijfers</h3>
+              <p class="text-xs opacity-85 leading-relaxed">
+                Producentenprijzen (PPI) geven direct richting aan de Amerikaanse 10-jaarsrente en Fed-verwachtingen. Een hoger dan verwacht cijfer zet groeiaandelen op de Nasdaq direct onder druk.
+              </p>
+            </article>
+
+            <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] opacity-70">
+                <span>2. TECH &amp; INDEX FLOW</span>
+                <span>NASDAQ: ANT</span>
+              </div>
+              <h3 class="text-sm font-bold">Anthropic lock-up afloop richting Nasdaq-100</h3>
+              <p class="text-xs opacity-85 leading-relaxed">
+                Tot 303 miljoen aandelen worden vrij verhandelbaar in aanloop naar de opname in de Nasdaq-100 op 21 december. Verwacht extra volume en schommelingen in AI-gerelateerde namen.
+              </p>
+            </article>
+
+            <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] opacity-70">
+                <span>3. CLOUD &amp; SEMIS</span>
+                <span>ORCL / NVDA</span>
+              </div>
+              <h3 class="text-sm font-bold">Oracle (+38% cloudgroei) steunt sentiment, Nvidia onder vergrootglas</h3>
+              <p class="text-xs opacity-85 leading-relaxed">
+                Sterke cloudvraag bij Oracle bewijst dat AI-investeringen doorlopen, terwijl handelaren scherp letten op export- en handelsnieuws rond Nvidia.
+              </p>
+            </article>
+
+            <!-- Pre-Trade Discipline Checklist -->
+            <div class="rounded-[24px] bg-[#263244] text-[#FFFFFF] p-5 space-y-3">
+              <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/80">Pre-Trade Discipline Rem</p>
+              <label class="flex items-start gap-3 text-xs cursor-pointer">
+                <input id="rem-1" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 accent-[#000000] w-4 h-4 rounded" />
+                <span>Ik handel niet tijdens de eerste 15 minuten na opening of direct bij macro-nieuws (PPI).</span>
+              </label>
+              <label class="flex items-start gap-3 text-xs cursor-pointer">
+                <input id="rem-2" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 accent-[#000000] w-4 h-4 rounded" />
+                <span>Mijn maximale verlies (stop-loss) staat vast voordat ik een positie open.</span>
+              </label>
+              <label class="flex items-start gap-3 text-xs cursor-pointer">
+                <input id="rem-3" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 accent-[#000000] w-4 h-4 rounded" />
+                <span>Na 2 verliezende trades op één dag sluit ik mijn broker direct af.</span>
+              </label>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- LAPTOP RECHTER KOLOM (>= 1200px): LIVE COMMAND CENTER PANELEN    -->
+    <!-- =============================================================== -->
+    <aside id="laptop-right-rail" class="hidden xl:flex flex-col gap-4 sticky top-0 h-screen overflow-y-auto no-scrollbar border-l border-[#263244] p-5 bg-inherit">
+
+      <!-- Kaart 1: Directe Leerdoel-preview van vandaag -->
+      <div class="rounded-[26px] bg-[#263244] text-[#FFFFFF] p-5 space-y-2.5">
+        <div class="flex items-center justify-between text-[11px] opacity-75">
+          <span class="uppercase tracking-wider font-semibold">Vandaag Leren</span>
+          <span id="rail-goal-subject">Vak</span>
         </div>
+        <h3 id="rail-goal-title" class="text-sm font-bold leading-snug">Leerdoel titel</h3>
+        <p id="rail-goal-summary" class="text-xs opacity-85 leading-relaxed line-clamp-4"></p>
+        <button id="rail-goal-btn" class="w-full py-2 px-3 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold hover:opacity-90 transition">
+          Open leerkaart &amp; toetsvraag
+        </button>
+      </div>
 
-        <!-- Pre-Trade Discipline Checklist -->
-        <div class="rounded-[24px] bg-[#263244] text-[#FFFFFF] p-5 space-y-3">
-          <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/80">Pre-Trade Discipline Rem</p>
-          <label class="flex items-start gap-3 text-xs cursor-pointer">
-            <input id="rem-1" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 accent-[#000000] w-4 h-4 rounded" />
-            <span>Ik handel niet tijdens de eerste 15 minuten na opening of direct bij macro-nieuws (PPI).</span>
-          </label>
-          <label class="flex items-start gap-3 text-xs cursor-pointer">
-            <input id="rem-2" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 accent-[#000000] w-4 h-4 rounded" />
-            <span>Mijn maximale verlies (stop-loss) staat vast voordat ik een positie open.</span>
-          </label>
-          <label class="flex items-start gap-3 text-xs cursor-pointer">
-            <input id="rem-3" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 accent-[#000000] w-4 h-4 rounded" />
-            <span>Na 2 verliezende trades op één dag sluit ik mijn broker direct af.</span>
-          </label>
+      <!-- Kaart 2: Korte Sector-trigger van vandaag -->
+      <div class="rounded-[26px] border border-[#263244] p-5 space-y-2">
+        <div class="flex items-center justify-between text-[11px] opacity-70">
+          <span class="uppercase tracking-wider font-semibold">IB Sector</span>
+          <button onclick="switchTab('sector')" class="underline">Open &rarr;</button>
         </div>
+        <h3 id="rail-sector-title" class="text-sm font-bold leading-snug">Kijk eens naar AI</h3>
+        <p id="rail-sector-intro" class="text-xs opacity-80 leading-relaxed line-clamp-3"></p>
+      </div>
 
-      </section>
+      <!-- Kaart 3: Compacte Nasdaq Pulse -->
+      <div class="rounded-[26px] bg-[#263244] text-[#FFFFFF] p-5 space-y-2">
+        <div class="flex items-center justify-between text-[11px] opacity-75">
+          <span class="uppercase tracking-wider font-semibold">Nasdaq Pulse</span>
+          <span class="px-2 py-0.5 rounded-full bg-[#000000] font-semibold">VIX 24,61</span>
+        </div>
+        <p class="text-sm font-bold">23.308,75 (-1,18%) &bull; Fut +0,7%</p>
+        <p class="text-xs opacity-85 leading-relaxed">
+          Let vandaag op Amerikaanse PPI-cijfers (14:30) en de Anthropic lock-up richting Nasdaq-100 opname.
+        </p>
+        <button onclick="switchTab('news')" class="text-xs underline font-semibold pt-1">
+          Bekijk volledige briefing &rarr;
+        </button>
+      </div>
 
-    </main>
+    </aside>
 
-    <!-- Instagram-stijl Vaste Onderste Navigatiebalk (4 tabbladen) -->
-    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#000000]/95 backdrop-blur-md border-t border-[#263244] px-2 h-16 flex items-center justify-around">
+    <!-- TELEFOON VASTE ONDERSTE NAVIGATIEBALK (< 768px) -->
+    <nav id="bottom-nav" class="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#000000]/95 backdrop-blur-md border-t border-[#263244] px-2 h-16 flex items-center justify-around">
       <button id="nav-agenda" onclick="switchTab('agenda')" class="flex flex-col items-center justify-center gap-1 py-1 px-3 text-[#FFFFFF] transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         <span class="text-[11px]">Dagagenda</span>
@@ -331,7 +510,7 @@
   <!-- MODAL 1: LEERKAART (Kernuitleg + Start-trigger + Oefenvraag)    -->
   <!-- =============================================================== -->
   <div id="goal-modal" class="fixed inset-0 z-50 hidden bg-[#000000]/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl bg-[#263244] text-[#FFFFFF] border border-[#FFFFFF]/20 p-6 space-y-4 fade-in max-h-[88vh] overflow-y-auto">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#263244] text-[#FFFFFF] border border-[#FFFFFF]/20 p-6 space-y-4 fade-in max-h-[88vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
         <div>
           <span id="gm-subject" class="text-[11px] uppercase tracking-wider text-[#FFFFFF]/75 font-semibold">Vak</span>
@@ -340,19 +519,16 @@
         <button onclick="closeGoalModal()" class="text-2xl leading-none px-2 opacity-75 hover:opacity-100">&times;</button>
       </div>
 
-      <!-- Concrete eerste stap -->
       <div class="rounded-2xl bg-[#000000] text-[#FFFFFF] p-3.5">
         <p class="text-[11px] uppercase tracking-wider opacity-70 font-semibold">Jouw eerste stap (30 min blok)</p>
         <p id="gm-trigger" class="text-sm font-semibold mt-1">Begin met mindmap</p>
       </div>
 
-      <!-- Kernuitleg uit jouw eigen samenvatting -->
       <div class="space-y-1.5">
         <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/75">Kern uit jouw samenvatting</p>
         <p id="gm-summary" class="text-sm leading-relaxed text-[#FFFFFF]/95"></p>
       </div>
 
-      <!-- Korte oefenvraag -->
       <div class="rounded-2xl bg-[#000000]/55 border border-[#FFFFFF]/15 p-4 space-y-2.5">
         <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/80">Toetsvraag om te checken</p>
         <p id="gm-question" class="text-sm font-medium leading-relaxed"></p>
@@ -364,22 +540,22 @@
 
       <div class="flex gap-2.5 pt-1">
         <button onclick="swapSingleGoal()" class="flex-1 py-2.5 px-3 rounded-xl border border-[#FFFFFF]/30 text-xs font-semibold hover:bg-[#000000]/30 transition">
-          Ander leerdoel kiezen
+          Ander leerdoel &#8635;
         </button>
-        <button onclick="completeGoalFromModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold">
-          Afronden &amp; afvinken
+        <button onclick="completeGoalFromModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold hover:opacity-90 transition">
+          Afronden &#10003;
         </button>
       </div>
     </div>
   </div>
 
   <!-- =============================================================== -->
-  <!-- MODAL 2: INSTELLEN (Pauzeduur & filter op samenvatting)         -->
+  <!-- MODAL 2: INSTELLEN (Pauzeduur, Simuleer Tijd & Samenvatting)    -->
   <!-- =============================================================== -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-[#000000]/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl bg-[#263244] text-[#FFFFFF] border border-[#FFFFFF]/20 p-6 space-y-4 fade-in">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Dagplanning &amp; Samenvattingen</h3>
+        <h3 class="text-base font-bold">Dagplanning, Tijd &amp; Samenvattingen</h3>
         <button onclick="closeSettingsModal()" class="text-xl px-2 opacity-75 hover:opacity-100">&times;</button>
       </div>
 
@@ -400,6 +576,15 @@
           <option value="Bodem, water & bemesting">Alleen Bodem, water &amp; bemesting</option>
           <option value="Plant">Alleen Plant (Celbiologie, Mendel &amp; Veredeling)</option>
         </select>
+      </div>
+
+      <div class="pt-1 border-t border-[#FFFFFF]/15 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs opacity-80">Tijd check (verbergt voorbije lessen)</label>
+          <button type="button" onclick="resetSimulatedTime()" class="text-[11px] underline opacity-80 hover:opacity-100">Gebruik live klok</button>
+        </div>
+        <input id="input-sim-time" type="time" class="w-full rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 px-3 py-2 text-sm" />
+        <p class="text-[11px] opacity-70">Laat leeg voor je echte apparaatklok, of kies een tijdstip om te zien hoe voorbije lessen verdwijnen.</p>
       </div>
 
       <div class="flex gap-2.5 pt-1">
@@ -760,8 +945,15 @@
     // =========================================================================
     const SCHOOL_STORIES = [
       {
+        shortName: 'De Tulp',
         title: 'De Tulp — Van bol in de kou tot veilingklok',
         readTime: 'Leestijd: 4 min',
+        takeaways: [
+          'Zand / lichte zavel (pH 6,5–7,2): voorkomt Fusarium-rot en houdt calcium/fosfaat opneembaar.',
+          'Winterkou (vernalisatie): zet zetmeel in de bol om in suikers voor steelstrekking.',
+          'Broeierij op water: hoge RV remt verdamping en Ca-transport, wat "kiepers" veroorzaakt.',
+          'Koelcel (2–5 °C) na oogst: remt ademhaling zodat suikers behouden blijven voor de vaas.'
+        ],
         paragraphs: [
           'Het verhaal van een snijtulp begint al lang voordat er in de kas ook maar één groen puntje boven het water uitsteekt. In oktober en november, wanneer de Nederlandse akkers afkoelen, worden de tulpenbollen geplant. Telers kiezen hierbij bewust voor goed doorlatende zand- of lichte zavelgrond met een zuurgraad (pH) tussen 6,5 en 7,2. Dat is geen toeval: zand en lichte zavel voeren overtollig herfst- en winterwater razendsnel af en verkruimelen bij het rooien, waardoor de bollen schoon en zonder beschadigingen uit de grond komen. Zou je een tulp op zware, natte klei zetten, dan krijgen de wortels zuurstofgebrek en slaat de gevreesde bodemschimmel Fusarium oxysporum ("zuur") direct toe.',
           'Ook die pH-waarde van 6,5 tot 7,2 is cruciaal voor de chemie rond de wortel. Bij deze zuurgraad zijn voedingsstoffen zoals calcium en fosfaat optimaal opneembaar voor de plant, wat later zorgt voor stevige celwanden en een harde steel. Zakt de pH onder de 6,0, dan stijgt de ziektedruk en groeien de wortels slecht; loopt de pH boven de 7,5 op, dan raken spoorelementen zoals ijzer en mangaan geblokkeerd en kleurt het blad geel. Terwijl de bol zo in de juiste grond rust, doet de winter zijn werk: de maandenlange winterkou (vernalisatie) zet het opgeslagen zetmeel in de bol langzaam om in suikers, de brandstof die straks nodig is om de bloemsteel omhoog te duwen.',
@@ -771,8 +963,15 @@
         ]
       },
       {
+        shortName: 'De Trostomaat',
         title: 'De Trostomaat — Precisiewerk op steenwol',
         readTime: 'Leestijd: 4 min',
+        takeaways: [
+          'Steenwol (95% poriën, GBW 40%, geen CEC): volledige sturing op water en EC zonder bodemziekten.',
+          'pH 5,5–5,8: voorkomt ijzer-/fosfaatneerslag (>6,5) én oplossen van de steenwolmat (<5,0).',
+          'EC 3,0–4,0 mS/cm: verlaagt waterpotentiaal voor smaakconcentratie; lage EC geeft scheuren.',
+          'VPD & Ca-transport: stilvallende verdamping geeft neusrot aan de vruchtpunten.'
+        ],
         paragraphs: [
           'Wie een moderne tomatenkas binnenloopt, ziet nergens meer zwarte aarde. De planten staan in smalle matten van steenwol op hangende teeltgoten, hoog boven de kasgrond. Steenwol bestaat voor 5 procent uit gesponnen basaltvezels en voor maar liefst 95 procent uit poriën, met een gemakkelijk beschikbaar watergehalte (GBW) van ongeveer 40 procent. Omdat steenwol volledig inert is en geen kationenuitwisselingscapaciteit (CEC) heeft, buffert de mat zelf niets: elke druppel water en elke milligram voeding die de druppelaar afgeeft is direct meetbaar en stuurbaar. In de volle grond zou een teler veel meer last hebben van bodemgebonden ziekten zoals aaltjes en kurkwortel, en zou de bodem zelf voeding vasthouden of naleveren.',
           'In het wortelmilieu houdt de teler de zuurgraad strak rond een pH van 5,5 tot 5,8. Dat is bewust zuurder dan in de akkerbouw: zou de pH in de mat oplopen boven de 6,5, dan slaan fosfaat en ijzer direct neer met calcium en ontstaan er gele koppen door ijzergebrek. Tegelijkertijd mag de pH nooit onder de 5,0 zakken, want onder die grens lossen de basaltvezels van de steenwol langzaam op en zakt de mat in elkaar.',
@@ -782,8 +981,15 @@
         ]
       },
       {
+        shortName: 'De Boomkwekerij',
         title: 'De Boomkwekerij — Van klei-humuscomplex tot orderpicking',
         readTime: 'Leestijd: 4 min',
+        takeaways: [
+          'Kleileem met hoge CEC (15–30 meq/100g): voorkomt uitspoeling van K+, Ca2+ en Mg2+.',
+          'Potgrond met gecomposteerde bark + 10–25% perliet: luchtig bij eb/vloed zonder N-immobilisatie.',
+          'Sort-and-pick logistiek: eerst sorteren voorkomt dure retourstromen van levend product.',
+          'Discreet vrijgeven + batch picking: borgt "vóór 17:00 besteld, morgen geleverd".'
+        ],
         paragraphs: [
           'In de boomkwekerij draait alles om wortelkwaliteit en logistieke precisie. Bij laanbomen en heesters in de volle grond kiezen kwekers graag voor goed doorlatende kleileem- of zavelgronden met voldoende organische stof. Dankzij het negatief geladen klei-humuscomplex hebben deze bodems een hoge CEC (15 tot 30 meq/100g of hoger): positief geladen voedingsionen zoals kalium, calcium en magnesium worden als een magneet vastgehouden en gedurende het hele groeiseizoen geleidelijk aan de haarwortels afgegeven. Op schraal, grof zand zonder organische stof (CEC 1 tot 5) zouden diezelfde voedingsstoffen bij de eerste stevige regenbui direct uitspoelen naar het grondwater.',
           'Worden sierheesters in potten op containervelden geteeld, dan gebruikt de kweker een luchtig potgrondmengsel van hoogveen, gecomposteerde boomschors (bark) en 10 tot 25 procent grof perliet. Bij eb- en vloedbewatering op het containerveld is die grove structuur onmisbaar: het water moet razendsnel van onderaf in de pot opstijgen en daarna weer weglopen zodat er voldoende zuurstof in de macroporiën achterblijft. Zou je een te fijn mengsel of verse, ongecomposteerde schors gebruiken, dan verzuipen de wortels door zuurstofgebrek en leggen bacteriën bovendien alle beschikbare stikstof vast (stikstofimmobilisatie).',
@@ -792,8 +998,15 @@
         ]
       },
       {
+        shortName: 'De Phalaenopsis',
         title: 'De Phalaenopsis — Luchtige bark, CAM-ritme en weefselkweek',
         readTime: 'Leestijd: 4 min',
+        takeaways: [
+          'Epifyt op grove Franse bark + kokoschips (GBW ~3%): voorkomt wortelrot door zuurstofgebrek.',
+          'CAM-fotosynthese: huidmondjes openen ’s nachts voor CO2-opname, overdag gesloten.',
+          'Weefselkweek (meristeemcultuur): levert miljoenen ziektevrije, identieke klonen.',
+          'Koudebehandeling: triggert bloemtak-aanleg na een jaar warme opkweek.'
+        ],
         paragraphs: [
           'Wie een Phalaenopsis-orchidee in gewone potgrond zet, doodt de plant binnen enkele weken. Van nature groeit deze orchidee namelijk als epifyt hoog in de takken van tropische bomen, met zijn wortels blootgesteld aan warme, vochtige lucht. Daarom gebruikt de kweker geen fijne aarde, maar grove Franse boomschors (Pinus pinaster bark) gemengd met kokoschips. Dat grove substraat houdt nauwelijks vrij water vast (GBW rond 3 procent), maar biedt een extreem hoog luchtgehalte. De dikke luchtwortels, omhuld door een sponsachtige laag (velamen), nemen tijdens een korte gietbeurt razendsnel water en voeding op en moeten daarna direct weer kunnen ademen. In fijne, natte potgrond zouden de wortels door zuurstofgebrek onmiddellijk wegrotten.',
           'Ook in zijn ademhaling werkt de Phalaenopsis totaal anders dan een tulp of tomaat. Omdat hij in de boomtoppen zuinig met water moet omgaan, gebruikt hij CAM-fotosynthese: overdag, wanneer het warm en licht is, houdt de plant zijn huidmondjes potdicht zodat er nauwelijks water verdampt. Pas ’s nachts, als het afkoelt, opent de orchidee zijn huidmondjes om CO₂ op te nemen en op te slaan als appelzuur, dat overdag met zonlicht wordt omgezet in suikers. Voor de kweker betekent dit dat de klimaatcomputer ’s nachts voldoende CO₂ en luchtbeweging moet geven in plaats van overdag.',
@@ -812,7 +1025,7 @@
         why: 'Hier vloeit momenteel honderden miljarden aan institutioneel kapitaal naartoe. Als toekomstig investment banker leer je hier het cruciale verschil tussen bedrijven met een echte "moat" (zoals chipmachines of datacenters met schaarse stroomaansluitingen) en tijdelijke software-hype zonder prijskracht.'
       },
       {
-        headline: 'Kijk eens naar Halfgeleiders & Chipapparatuur',
+        headline: 'Kijk eens naar Halfgeleiders & Chipmachines',
         intro: 'Halfgeleiders vormen het brein achter smartphones, datacenters, defensie en elektrische auto’s. De waardeketen loopt van chipontwerpers (fabless) naar machinebouwers voor lithografie en wafer-inspectie tot de daadwerkelijke chipfabrieken (foundries).',
         why: 'Deze sector kent de hoogste toetredingsdrempels ter wereld: één enkele geavanceerde chipmachine kost honderden miljoenen en slechts een handvol bedrijven beheerst de technologie. Door deze keten te ontleden leer je hoe monopolistische marges, R&D-investeringen en kapitaalintensiteit werken.'
       },
@@ -847,14 +1060,16 @@
       storyIndex: 0,
       sectorIndex: 0,
       watchlist: [],
-      tradeChecks: [false, false, false]
+      tradeChecks: [false, false, false],
+      simulatedTime: '', // Leeg = echte systeemtijd van het apparaat
+      showPastLessons: false
     };
 
     let currentlyOpenedGoalId = null;
 
     function loadState() {
       try {
-        const saved = localStorage.getItem('zen_assistant_v3');
+        const saved = localStorage.getItem('zen_assistant_v4');
         if (saved) state = { ...state, ...JSON.parse(saved) };
       } catch (e) {
         console.error(e);
@@ -863,14 +1078,14 @@
 
     function saveState() {
       try {
-        localStorage.setItem('zen_assistant_v3', JSON.stringify(state));
+        localStorage.setItem('zen_assistant_v4', JSON.stringify(state));
       } catch (e) {
         console.error(e);
       }
     }
 
     // =========================================================================
-    // 6. NAVIGATIE & SWIPE
+    // 6. NAVIGATIE, KLOK & RESPONSIVE DEVICE INDICATOR
     // =========================================================================
     const TAB_ORDER = ['agenda', 'school', 'sector', 'news'];
     const TAB_TITLES = {
@@ -879,6 +1094,51 @@
       sector: 'Sector Leren',
       news: 'Trade News'
     };
+
+    function getEffectiveNow() {
+      const realNow = new Date();
+      const yyyy = realNow.getFullYear();
+      const mm = String(realNow.getMonth() + 1).padStart(2, '0');
+      const dd = String(realNow.getDate()).padStart(2, '0');
+      const todayIso = `${yyyy}-${mm}-${dd}`;
+
+      let currentMins = realNow.getHours() * 60 + realNow.getMinutes();
+      let isSimulated = false;
+
+      if (state.simulatedTime && /^\d{2}:\d{2}$/.test(state.simulatedTime)) {
+        currentMins = toMins(state.simulatedTime);
+        isSimulated = true;
+      }
+
+      return {
+        todayIso,
+        currentMins,
+        hhmm: toHHMM(currentMins),
+        isSimulated
+      };
+    }
+
+    function updateClocksAndDeviceLabel() {
+      const nowInfo = getEffectiveNow();
+      const headerClock = document.getElementById('header-live-clock');
+      const sidebarClock = document.getElementById('sidebar-clock');
+      const simBadge = document.getElementById('sidebar-sim-badge');
+
+      if (headerClock) headerClock.textContent = nowInfo.hhmm;
+      if (sidebarClock) sidebarClock.textContent = nowInfo.hhmm;
+      if (simBadge) {
+        if (nowInfo.isSimulated) simBadge.classList.remove('hidden');
+        else simBadge.classList.add('hidden');
+      }
+
+      const devLabel = document.getElementById('device-mode-label');
+      if (devLabel) {
+        const w = window.innerWidth;
+        if (w >= 1200) devLabel.textContent = 'Laptop • 3-koloms';
+        else if (w >= 768) devLabel.textContent = 'Tablet • 2-koloms';
+        else devLabel.textContent = 'Telefoon • 1-kolom';
+      }
+    }
 
     function switchTab(tabName) {
       if (!TAB_ORDER.includes(tabName)) tabName = 'agenda';
@@ -897,19 +1157,33 @@
       document.getElementById('header-page-title').textContent = TAB_TITLES[tabName];
 
       TAB_ORDER.forEach(t => {
+        // Mobiele bottom nav
         const btn = document.getElementById(`nav-${t}`);
-        if (t === tabName) {
-          btn.style.opacity = '1';
-          btn.classList.add('font-semibold');
-        } else {
-          btn.style.opacity = '0.45';
-          btn.classList.remove('font-semibold');
+        if (btn) {
+          if (t === tabName) {
+            btn.style.opacity = '1';
+            btn.classList.add('font-semibold');
+          } else {
+            btn.style.opacity = '0.45';
+            btn.classList.remove('font-semibold');
+          }
+        }
+
+        // Tablet & Laptop zijbalk nav
+        const sideBtn = document.getElementById(`side-nav-${t}`);
+        if (sideBtn) {
+          if (t === tabName) {
+            sideBtn.classList.add('bg-[#263244]', 'text-[#FFFFFF]', 'font-semibold');
+          } else {
+            sideBtn.classList.remove('bg-[#263244]', 'text-[#FFFFFF]', 'font-semibold');
+          }
         }
       });
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // Touch swipe voor Telefoon & Tablet
     let touchStartX = 0;
     let touchStartY = 0;
     const feedEl = document.getElementById('feed-container');
@@ -920,6 +1194,7 @@
     }, { passive: true });
 
     feedEl.addEventListener('touchend', (e) => {
+      if (window.innerWidth >= 1024) return; // Op laptop geen swipe nodig
       const dx = e.changedTouches[0].screenX - touchStartX;
       const dy = e.changedTouches[0].screenY - touchStartY;
       if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
@@ -930,7 +1205,7 @@
     }, { passive: true });
 
     // =========================================================================
-    // 7. DAGAGENDA ENGINE (ROOSTER, WERK, VOETBAL, RUST & UNIFORME TAKEN)
+    // 7. DAGAGENDA ENGINE + DESKTOP FOCUS PANEEL
     // =========================================================================
     function toMins(hhmm) {
       const [h, m] = hhmm.split(':').map(Number);
@@ -973,11 +1248,22 @@
       }
       saveState();
       renderAgenda();
+      updateSidePanels();
       showToast('2 nieuwe leerdoelen klaargezet!');
+    }
+
+    function toggleShowPastLessons() {
+      state.showPastLessons = !state.showPastLessons;
+      saveState();
+      renderAgenda();
     }
 
     function renderAgenda() {
       const day = SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0];
+      const nowInfo = getEffectiveNow();
+      const isToday = day.iso === nowInfo.todayIso;
+      const isPastDay = day.iso < nowInfo.todayIso;
+
       const isWeekend = day.weekday === 0 || day.weekday === 6;
       const isFootballDay = day.weekday === 2 || day.weekday === 4; // Di & Do
       const hasLessons = day.lessons && day.lessons.length > 0;
@@ -989,6 +1275,7 @@
       document.getElementById('current-date-label').textContent = day.label;
 
       let badgeParts = [];
+      if (isToday) badgeParts.push('Vandaag');
       if (day.holiday) badgeParts.push('Kerstvakantie');
       if (isWeekend) badgeParts.push('Weekend • Vrij');
       else if (hasLessons) badgeParts.push('Schooldag');
@@ -997,9 +1284,11 @@
       document.getElementById('current-day-badge').textContent = badgeParts.join(' • ');
 
       const frame = document.getElementById('agenda-frame');
+      const togglePastBtn = document.getElementById('toggle-past-btn');
 
       // ZATERDAG & ZONDAG: Rustige melding dat er niks gepland staat
       if (isWeekend) {
+        togglePastBtn.classList.add('hidden');
         frame.innerHTML = `
           <div class="p-10 text-center space-y-2.5">
             <p class="text-lg font-bold">${day.holiday ? 'Kerstvakantie — Weekend' : 'Weekend — Vrije dag'}</p>
@@ -1008,19 +1297,42 @@
             </p>
           </div>
         `;
+        updateSidePanels();
         return;
       }
 
       let rowsHTML = '';
       let lastActivityEndMins = 12 * 60;
+      let hiddenScheduleCount = 0;
+
+      // Helper om te bepalen of een les/werk/voetbalblok al geweest is
+      function getScheduleBlockStatus(startStr, endStr) {
+        const sMins = toMins(startStr);
+        const eMins = toMins(endStr);
+        if (isPastDay) return 'past';
+        if (isToday) {
+          if (nowInfo.currentMins >= eMins) return 'past';
+          if (nowInfo.currentMins >= sMins && nowInfo.currentMins < eMins) return 'active';
+        }
+        return 'upcoming';
+      }
 
       // 1. VASTE DAGBLOKKEN (Lessen OF Werk 06:00 - 17:00)
       if (hasLessons) {
         day.lessons.forEach(les => {
+          lastActivityEndMins = Math.max(lastActivityEndMins, toMins(les.end));
+          const status = getScheduleBlockStatus(les.start, les.end);
+          if (status === 'past' && !state.showPastLessons) {
+            hiddenScheduleCount++;
+            return;
+          }
           rowsHTML += `
-            <div class="p-5 flex items-start justify-between gap-4">
+            <div class="p-5 flex items-start justify-between gap-4 ${status === 'past' ? 'opacity-45' : ''}">
               <div>
-                <p class="text-base font-bold leading-snug">${escapeHTML(les.title)}</p>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="text-base font-bold leading-snug">${escapeHTML(les.title)}</p>
+                  ${status === 'active' ? '<span class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-[#FFFFFF] text-[#000000]">Nu bezig</span>' : ''}
+                </div>
                 <p class="text-xs opacity-75 mt-1">${escapeHTML(les.sub)}</p>
               </div>
               <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#263244] text-[#FFFFFF] shrink-0">
@@ -1028,9 +1340,9 @@
               </span>
             </div>
           `;
-          lastActivityEndMins = Math.max(lastActivityEndMins, toMins(les.end));
         });
       } else if (isWorkDay) {
+        lastActivityEndMins = 17 * 60;
         rowsHTML += `
           <div class="p-5 flex items-start justify-between gap-4">
             <div>
@@ -1042,12 +1354,10 @@
             </span>
           </div>
         `;
-        lastActivityEndMins = 17 * 60;
       }
 
       // 2. BEREKEN TIJDSLOTEN VOOR RUST & DE 4 STUDIETAKEN (elk 30 min)
-      // Op dinsdag/donderdag moet alles klaar zijn vóór Voetbal (19:00 = 1140 min).
-      // Als werk tot 17:00 loopt op di/do, passen rust (30m) + 3 blokken of kort rustblok (15m) + 3/4 blokken vóór 19:00.
+      // Studietaken (Leerdoel 1, Leerdoel 2, Keten leren, Sector leren) verdwijnen NOOIT op tijd!
       const breakMins = parseInt(state.breakMins, 10) || 45;
       const g1 = getGoalById(state.activeGoalIds[0]);
       const g2 = getGoalById(state.activeGoalIds[1]);
@@ -1088,13 +1398,9 @@
       let actualBreak = breakMins;
       let cursor = lastActivityEndMins;
 
-      // Als het dinsdag of donderdag is (voetbal om 19:00 = 1140 min):
-      // Zorg dat alle studietaken netjes vóór 19:00 passen.
       if (isFootballDay) {
         const footballStart = 19 * 60; // 1140
         const availableMins = footballStart - lastActivityEndMins;
-        // Als er bijvoorbeeld 120 min beschikbaar is (17:00 - 19:00 na werk):
-        // 30 min rust + 3 blokken van 30 min = 120 min exact vóór 19:00!
         if (availableMins < actualBreak + studyTasks.length * 30) {
           actualBreak = Math.min(actualBreak, 30);
           const maxTasksBeforeFootball = Math.max(1, Math.floor((availableMins - actualBreak) / 30));
@@ -1106,7 +1412,7 @@
       const breakEnd = breakStart + actualBreak;
       cursor = breakEnd;
 
-      // Rustrij
+      // Rustrij (wordt ook verborgen zodra de pauze voorbij is)
       rowsHTML += `
         <div class="p-5 flex items-start justify-between gap-4">
           <div>
@@ -1119,7 +1425,7 @@
         </div>
       `;
 
-      // Uniforme rijen voor alle studietaken
+      // Uniforme rijen voor alle studietaken (ALTIJD zichtbaar ongeacht de klok!)
       const dayDoneMap = state.doneTasksByDay[day.iso] || {};
 
       studyTasks.forEach(task => {
@@ -1168,7 +1474,61 @@
         `;
       }
 
+      // Toon knop onderaan als er voorbije lessen/blokken zijn verborgen (of weer getoond)
+      if (hiddenScheduleCount > 0 || state.showPastLessons) {
+        togglePastBtn.classList.remove('hidden');
+        togglePastBtn.textContent = state.showPastLessons
+          ? 'Verberg voorbije lessen'
+          : `Toon ${hiddenScheduleCount} voorbije ${hiddenScheduleCount === 1 ? 'les' : 'lessen'}`;
+      } else {
+        togglePastBtn.classList.add('hidden');
+      }
+
+      const sideStatusEl = document.getElementById('sidebar-lessons-status');
+      if (sideStatusEl) {
+        sideStatusEl.textContent = hiddenScheduleCount > 0
+          ? `${hiddenScheduleCount} ${hiddenScheduleCount === 1 ? 'les' : 'lessen'} automatisch verborgen.`
+          : 'Alle resterende lessen en leerdoelen staan klaar.';
+      }
+
       frame.innerHTML = rowsHTML;
+      updateSidePanels();
+    }
+
+    function updateSidePanels() {
+      const g1 = getGoalById(state.activeGoalIds[0]);
+      const currentSector = SECTORS[state.sectorIndex % SECTORS.length];
+
+      // Tablet focuskaart
+      const tfTitle = document.getElementById('tablet-focus-title');
+      const tfTrigger = document.getElementById('tablet-focus-trigger');
+      const tfSummary = document.getElementById('tablet-focus-summary');
+      const tfBtn = document.getElementById('tablet-focus-open-btn');
+      if (tfTitle && g1) {
+        tfTitle.textContent = g1.title;
+        tfTrigger.textContent = `${g1.subject} • ${g1.trigger}`;
+        tfSummary.textContent = g1.summary;
+        tfBtn.onclick = () => openGoalModal(g1.id, 'goal-0');
+      }
+
+      // Laptop rechter zijbalk
+      const rgSub = document.getElementById('rail-goal-subject');
+      const rgTitle = document.getElementById('rail-goal-title');
+      const rgSum = document.getElementById('rail-goal-summary');
+      const rgBtn = document.getElementById('rail-goal-btn');
+      if (rgTitle && g1) {
+        rgSub.textContent = g1.subject;
+        rgTitle.textContent = g1.title;
+        rgSum.textContent = g1.summary;
+        rgBtn.onclick = () => openGoalModal(g1.id, 'goal-0');
+      }
+
+      const rsTitle = document.getElementById('rail-sector-title');
+      const rsIntro = document.getElementById('rail-sector-intro');
+      if (rsTitle && currentSector) {
+        rsTitle.textContent = currentSector.headline;
+        rsIntro.textContent = currentSector.intro;
+      }
     }
 
     function toggleDayTaskDone(dayIso, taskKey) {
@@ -1180,13 +1540,12 @@
     }
 
     // =========================================================================
-    // 8. LEERKAART MODAL (KERNUITLEG + TOETSVRAAG)
+    // 8. LEERKAART MODAL (VOOR TELEFOON, TABLET & LAPTOP)
     // =========================================================================
     let activeModalTaskKey = null;
 
     function openGoalModal(goalId, taskKey) {
       const goal = getGoalById(goalId);
-      currentlyOpenedGoalId = goal.id;
       activeModalTaskKey = taskKey;
 
       document.getElementById('gm-subject').textContent = goal.subject;
@@ -1245,6 +1604,7 @@
     function openSettingsModal() {
       document.getElementById('input-break-mins').value = String(state.breakMins || 45);
       document.getElementById('input-subject-filter').value = state.subjectFilter || 'ALL';
+      document.getElementById('input-sim-time').value = state.simulatedTime || '';
       document.getElementById('settings-modal').classList.remove('hidden');
     }
 
@@ -1252,12 +1612,18 @@
       document.getElementById('settings-modal').classList.add('hidden');
     }
 
+    function resetSimulatedTime() {
+      document.getElementById('input-sim-time').value = '';
+    }
+
     function saveSettingsModal() {
       state.breakMins = parseInt(document.getElementById('input-break-mins').value, 10) || 45;
+      state.simulatedTime = document.getElementById('input-sim-time').value || '';
       const newFilter = document.getElementById('input-subject-filter').value;
       const filterChanged = newFilter !== state.subjectFilter;
       state.subjectFilter = newFilter;
 
+      updateClocksAndDeviceLabel();
       if (filterChanged) {
         drawNewGoalsForDay();
       } else {
@@ -1268,24 +1634,30 @@
       showToast('Instellingen opgeslagen!');
     }
 
-    // 30-minuten timer
+    // 30-minuten timer (synchroon tussen mobiel/tablet en laptop)
     let timerSeconds = 30 * 60;
     let timerInterval = null;
 
     function updateTimerUI() {
       const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
       const s = String(timerSeconds % 60).padStart(2, '0');
-      document.getElementById('timer-display').textContent = `${m}:${s}`;
+      const formatted = `${m}:${s}`;
+      const timerEl = document.getElementById('timer-display');
+      if (timerEl) timerEl.textContent = formatted;
+    }
+
+    function updateTimerButtonLabels(label) {
+      const btn = document.getElementById('timer-btn');
+      if (btn) btn.textContent = label;
     }
 
     function toggleTimer() {
-      const btn = document.getElementById('timer-btn');
       if (timerInterval) {
         clearInterval(timerInterval);
         timerInterval = null;
-        btn.textContent = 'Start';
+        updateTimerButtonLabels('Start');
       } else {
-        btn.textContent = 'Pauze';
+        updateTimerButtonLabels('Pauze');
         timerInterval = setInterval(() => {
           if (timerSeconds > 0) {
             timerSeconds--;
@@ -1293,7 +1665,7 @@
           } else {
             clearInterval(timerInterval);
             timerInterval = null;
-            btn.textContent = 'Start';
+            updateTimerButtonLabels('Start');
             showToast('30 minuten focus voltooid!');
           }
         }, 1000);
@@ -1307,7 +1679,7 @@
       }
       timerSeconds = 30 * 60;
       updateTimerUI();
-      document.getElementById('timer-btn').textContent = 'Start';
+      updateTimerButtonLabels('Start');
     }
 
     function startFocusFromTab() {
@@ -1318,7 +1690,7 @@
     }
 
     // =========================================================================
-    // 9. SCHOOLVERHAAL (1 VLOEIEND BOEK)
+    // 9. SCHOOLVERHAAL (1 VLOEIEND BOEK + DESKTOP OVERZICHT)
     // =========================================================================
     function renderSchoolStory() {
       const idx = state.storyIndex % SCHOOL_STORIES.length;
@@ -1331,6 +1703,32 @@
       document.getElementById('book-content').innerHTML = story.paragraphs
         .map(p => `<p>${escapeHTML(p)}</p>`)
         .join('');
+
+      // Laptop rechterkolom: Hoofdstuklijst & kernpunten
+      const chList = document.getElementById('desktop-chapter-list');
+      if (chList) {
+        chList.innerHTML = SCHOOL_STORIES.map((s, i) => `
+          <button onclick="selectStory(${i})" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs transition flex items-center justify-between ${i === idx ? 'bg-[#000000] text-[#FFFFFF] font-bold' : 'text-[#FFFFFF]/80 hover:bg-[#000000]/40'}">
+            <span>${i + 1}. ${escapeHTML(s.shortName)}</span>
+            <span class="opacity-65">${i === idx ? 'Lezen' : '&rarr;'}</span>
+          </button>
+        `).join('');
+      }
+
+      const takeawaysEl = document.getElementById('desktop-story-takeaways');
+      if (takeawaysEl) {
+        takeawaysEl.innerHTML = story.takeaways
+          .map(item => `<li class="flex items-start gap-2"><span class="font-bold">&bull;</span><span>${escapeHTML(item)}</span></li>`)
+          .join('');
+      }
+    }
+
+    function selectStory(index) {
+      state.storyIndex = index;
+      saveState();
+      renderSchoolStory();
+      renderAgenda();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function nextStory() {
@@ -1359,6 +1757,7 @@
       saveState();
       renderSector();
       renderAgenda();
+      updateSidePanels();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1436,9 +1835,9 @@
 
       if (state.lightMode) {
         document.body.classList.add('light-mode');
-        shell.className = 'w-full max-w-[480px] min-h-screen flex flex-col bg-[#FFFFFF] text-[#000000] relative';
-        header.className = 'sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#263244] px-4 h-14 flex items-center justify-between';
-        nav.className = 'fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#263244] px-2 h-16 flex items-center justify-around';
+        shell.className = 'w-full mx-auto max-w-[480px] md:max-w-[960px] xl:max-w-[1380px] min-h-screen flex flex-col md:grid md:grid-cols-[210px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_340px] bg-[#FFFFFF] text-[#000000] relative';
+        header.className = 'sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#263244] px-4 md:px-6 h-14 flex items-center justify-between';
+        nav.className = 'md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#263244] px-2 h-16 flex items-center justify-around';
         frame.className = 'rounded-[34px] border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] overflow-hidden divide-y divide-[#263244]';
         TAB_ORDER.forEach(t => {
           const btn = document.getElementById(`nav-${t}`);
@@ -1447,9 +1846,9 @@
         });
       } else {
         document.body.classList.remove('light-mode');
-        shell.className = 'w-full max-w-[480px] min-h-screen flex flex-col bg-[#000000] text-[#FFFFFF] relative';
-        header.className = 'sticky top-0 z-30 bg-[#000000]/95 backdrop-blur-md border-b border-[#263244] px-4 h-14 flex items-center justify-between';
-        nav.className = 'fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#000000]/95 backdrop-blur-md border-t border-[#263244] px-2 h-16 flex items-center justify-around';
+        shell.className = 'w-full mx-auto max-w-[480px] md:max-w-[960px] xl:max-w-[1380px] min-h-screen flex flex-col md:grid md:grid-cols-[210px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_340px] bg-[#000000] text-[#FFFFFF] relative';
+        header.className = 'sticky top-0 z-30 bg-[#000000]/95 backdrop-blur-md border-b border-[#263244] px-4 md:px-6 h-14 flex items-center justify-between';
+        nav.className = 'md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#000000]/95 backdrop-blur-md border-t border-[#263244] px-2 h-16 flex items-center justify-around';
         frame.className = 'rounded-[34px] border-2 border-[#FFFFFF] bg-[#000000] text-[#FFFFFF] overflow-hidden divide-y divide-[#263244]';
         TAB_ORDER.forEach(t => {
           const btn = document.getElementById(`nav-${t}`);
@@ -1479,13 +1878,29 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
+      // Selecteer automatisch vandaag als die in het rooster zit
+      const realToday = getEffectiveNow().todayIso;
+      const foundTodayIdx = SCHEDULE_DAYS.findIndex(d => d.iso === realToday);
+      if (foundTodayIdx !== -1 && !localStorage.getItem('zen_assistant_v4')) {
+        state.dayIndex = foundTodayIdx;
+      }
+
       applyContrastMode();
+      updateClocksAndDeviceLabel();
       renderAgenda();
       renderSchoolStory();
       renderSector();
       renderTradeChecks();
       updateTimerUI();
       switchTab(state.activeTab || 'agenda');
+
+      // Ververs klok en lesstatus elke 30 seconden automatisch
+      setInterval(() => {
+        updateClocksAndDeviceLabel();
+        renderAgenda();
+      }, 30000);
+
+      window.addEventListener('resize', updateClocksAndDeviceLabel);
     });
   </script>
 </body>
