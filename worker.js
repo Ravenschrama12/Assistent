@@ -96,7 +96,9 @@ function parseJsonLoose(rawText) {
 }
 
 async function callGeminiJson(apiKey, prompt) {
-  const endpoint = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const endpoint =
+    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
   const res = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -124,15 +126,17 @@ async function sendNtfy(topic, title, message) {
   if (!cleanTopic) {
     throw new Error("Geen ntfy-topic opgegeven.");
   }
-  const url = `[https://ntfy.sh/$](https://ntfy.sh/$){encodeURIComponent(cleanTopic)}`;
+
+  const url = `https://ntfy.sh/${encodeURIComponent(cleanTopic)}`;
   const res = await fetch(url, {
     method: "POST",
     headers: {
-      "Title": String(title || "Mijn Assistent").replace(/[^\x20-\x7E]/g, "-").slice(0, 120),
-      "Priority": "default",
+      Title: String(title || "Mijn Assistent").replace(/[^\x20-\x7E]/g, "-").slice(0, 120),
+      Priority: "default",
     },
     body: String(message || "").slice(0, 1500),
   });
+
   if (!res.ok) {
     throw new Error(`ntfy HTTP ${res.status}`);
   }
@@ -161,7 +165,10 @@ function getAmsterdamNowParts(date = new Date()) {
     hour12: false,
   });
   const parts = Object.fromEntries(
-    fmt.formatToParts(date).filter((p) => p.type !== "literal").map((p) => [p.type, p.value])
+    fmt
+      .formatToParts(date)
+      .filter((p) => p.type !== "literal")
+      .map((p) => [p.type, p.value])
   );
   const iso = `${parts.year}-${parts.month}-${parts.day}`;
   const currentMins = Number(parts.hour) * 60 + Number(parts.minute);
@@ -251,7 +258,10 @@ function buildScheduledBlocksForDate(iso, weekday) {
 
 async function handleGenerate(request, env) {
   if (!env.GEMINI_API_KEY) {
-    return jsonResponse({ error: "GEMINI_API_KEY ontbreekt in Runtime variables and secrets." }, 500);
+    return jsonResponse(
+      { error: "GEMINI_API_KEY ontbreekt in Runtime variables and secrets." },
+      500
+    );
   }
 
   let body;
@@ -273,7 +283,9 @@ async function handleGenerate(request, env) {
   if (type === "check") {
     const topic = String(body?.topic || "Onderwerp");
     const answer = String(body?.answer || "");
-    const refPoints = Array.isArray(body?.referencePoints) ? body.referencePoints.join(" | ") : "";
+    const refPoints = Array.isArray(body?.referencePoints)
+      ? body.referencePoints.join(" | ")
+      : "";
     const prompt = [
       "Je bent een scherpe, behulpzame studiecoach in het Nederlands.",
       `Onderwerp: ${topic}`,
@@ -301,9 +313,12 @@ async function handleGenerate(request, env) {
     return jsonResponse(parsed);
   }
 
+  // school (default)
   const prompt = [
     "Schrijf in het Nederlands een boeiend, beknopt hoofdstuk (3 alinea's) voor een hbo-student.",
-    context ? `Focus: ${context}` : "Focus: tuinbouw, agribusiness, logistiek of plant/bodem.",
+    context
+      ? `Focus: ${context}`
+      : "Focus: tuinbouw, agribusiness, logistiek of plant/bodem.",
     "Geef uitsluitend geldige JSON terug:",
     '{"title":"Titel van het hoofdstuk","readTime":"Leestijd: circa 3 min","paragraphs":["Alinea 1...","Alinea 2...","Alinea 3..."],"takeaways":["Kernpunt 1","Kernpunt 2","Kernpunt 3"],"questions":["Terugkoppelvraag 1","Terugkoppelvraag 2","Terugkoppelvraag 3"]}',
   ]
@@ -347,27 +362,43 @@ export default {
 
     if (path === "/generate") {
       if (request.method !== "POST") {
-        return jsonResponse({ error: `Methode ${request.method} is niet toegestaan op /generate.` }, 405);
+        return jsonResponse(
+          { error: `Methode ${request.method} is niet toegestaan op /generate.` },
+          405
+        );
       }
       try {
         return await handleGenerate(request, env);
       } catch (err) {
-        return jsonResponse({ error: err?.message || "Onbekende fout bij genereren." }, 500);
+        return jsonResponse(
+          { error: err?.message || "Onbekende fout bij genereren." },
+          500
+        );
       }
     }
 
     if (path === "/notify") {
       if (request.method !== "POST") {
-        return jsonResponse({ error: `Methode ${request.method} is niet toegestaan op /notify.` }, 405);
+        return jsonResponse(
+          { error: `Methode ${request.method} is niet toegestaan op /notify.` },
+          405
+        );
       }
       try {
         return await handleNotify(request, env);
       } catch (err) {
-        return jsonResponse({ error: err?.message || "Onbekende fout bij /notify." }, 500);
+        return jsonResponse(
+          { error: err?.message || "Onbekende fout bij /notify." },
+          500
+        );
       }
     }
 
-    return jsonResponse({ ok: true, service: "assistant-worker", endpoints: ["/generate", "/notify"] });
+    return jsonResponse({
+      ok: true,
+      service: "assistant-worker",
+      endpoints: ["/generate", "/notify"],
+    });
   },
 
   async scheduled(event, env, ctx) {
