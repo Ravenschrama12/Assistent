@@ -348,7 +348,7 @@
         </section>
 
         <!-- =============================================================== -->
-        <!-- TAB 3: SECTOR LEREN + GERichte IB-VRAGEN                       -->
+        <!-- TAB 3: SECTOR LEREN + GERICHTE IB-VRAGEN                       -->
         <!-- =============================================================== -->
         <section id="view-sector" class="tab-view hidden fade-in space-y-4">
           <p id="sector-ai-status" class="text-xs opacity-70" aria-live="polite">AI-sector wordt geladen zodra Gemini is gekoppeld.</p>
@@ -397,7 +397,7 @@
 3) Wat heb je geleerd dat je meeneemt in je analyse?" class="w-full rounded-2xl bg-[#263244]/40 border border-[#263244] p-3 text-sm focus:outline-none focus:border-[#FFFFFF]"></textarea>
 
               <div class="flex flex-wrap gap-2">
-                <button onclick="saveToWatchlist()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-semibold text-xs hover:opacity-90 transition">
+                <button onclick="saveReflection('sector')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-semibold text-xs hover:opacity-90 transition">
                   Observatie opslaan
                 </button>
                 <button id="sector-check-ai-btn" onclick="checkReflectionWithAI('sector')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#263244] text-[#FFFFFF] font-semibold text-xs hover:opacity-90 transition">
@@ -986,17 +986,6 @@
       if (typeof fn === 'function') fn();
     }
 
-    function requestBrowserNotifications() {
-      if (!('Notification' in window)) {
-        showToast('Browser ondersteunt geen notificaties');
-        return;
-      }
-      Notification.requestPermission().then(() => {
-        updateNotifPermissionLabel();
-        showToast('Notificatiestatus bijgewerkt');
-      });
-    }
-
     function updateNotifPermissionLabel() {
       const el = document.getElementById('notif-permission-label');
       if (!el) return;
@@ -1155,17 +1144,12 @@
         });
       }
 
-      // Slimme energie-vriendelijke planning:
-      // - Eerst echte rust na school/werk
-      // - Daarna focus-blokken van 25-30 min met korte herstelmomenten
-      // - Max 3-4 taken zodat je niet uitgeput raakt
       const breakMins = parseInt(state.breakMins, 10) || 45;
       const g1 = getGoalById(state.activeGoalIds[0]);
       const g2 = getGoalById(state.activeGoalIds[1]);
       const currentStory = state.aiStory || SCHOOL_STORIES[state.storyIndex % SCHOOL_STORIES.length];
       const currentSector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
 
-      // Volgorde: vakdoelen eerst (frisser), daarna verhaal, dan sector
       let studyTasks = [
         { key: 'goal-0', title: `Leerdoel 1 — ${g1.title}`, trigger: `${g1.subject} • ${g1.trigger}`, actionType: 'goal', goalId: g1.id, duration: 25 },
         { key: 'goal-1', title: `Leerdoel 2 — ${g2.title}`, trigger: `${g2.subject} • ${g2.trigger}`, actionType: 'goal', goalId: g2.id, duration: 25 },
@@ -1175,12 +1159,11 @@
 
       let actualBreak = breakMins;
       let cursor = lastActivityEndMins;
-      const microBreak = 8; // korte herstelpauze tussen focusblokken
+      const microBreak = 8;
 
       if (isFootballDay) {
         const footballStart = 19 * 60;
         const availableMins = footballStart - lastActivityEndMins;
-        // Houd rekening met rust + taken + microbreaks
         const neededPerTask = 25 + microBreak;
         if (availableMins < actualBreak + studyTasks.length * neededPerTask) {
           actualBreak = Math.min(actualBreak, 25);
@@ -1188,11 +1171,9 @@
           studyTasks = studyTasks.slice(0, maxTasks);
         }
       } else {
-        // Op gewone dagen max 3 taken om vermoeidheid te beperken
         if (studyTasks.length > 3) studyTasks = studyTasks.slice(0, 3);
       }
 
-      // Grote herstelpauze direct na school/werk
       blocks.push({
         kind: 'break',
         title: `Rust & opladen (${actualBreak} min)`,
@@ -1221,7 +1202,6 @@
         });
         cursor += dur;
 
-        // Korte micro-break tussen taken (niet na de laatste)
         if (idx < studyTasks.length - 1) {
           blocks.push({
             kind: 'break',
@@ -1297,15 +1277,8 @@
       return parts.join(' ') || 'Kijk in de agenda voor de exacte blokken.';
     }
 
-    // Cache AI-dagplannen per dag zodat we niet telkens opnieuw genereren
     const dayPlanCache = {};
 
-    /**
-     * Geoptimaliseerde planning-prompt:
-     * - spreektaal, kort, uitvoerbaar
-     * - energie/herstel eerst, daarna focus
-     * - geen fluff, wel volgorde + tijden
-     */
     function buildDayPlanPrompt(day, blocks, nowInfo) {
       const scheduleLines = (blocks || []).map(b => {
         const kindLabel = {
@@ -1389,13 +1362,11 @@
       const localPlan = buildNaturalDayPlan(day, blocks);
       planEl.textContent = localPlan;
 
-      // AI-verrijking op de achtergrond (niet blokkeren)
       const ai = await generateAIDayPlan(day, blocks, nowInfo, forceAI);
       if (ai && ai.plan) {
         planEl.textContent = ai.plan;
         if (ai.nextAction) {
           const detailEl = document.getElementById('coach-now-detail');
-          // Alleen aanvullen als er nog geen actief blok-detail is dat we willen behouden
           if (detailEl && !detailEl.dataset.locked) {
             detailEl.textContent = ai.nextAction;
           }
@@ -1421,7 +1392,6 @@
       const startBtn = document.getElementById('coach-now-start-btn');
       if (!headlineEl || !detailEl) return;
 
-      // Lokaal plan direct, AI-plan op de achtergrond
       if (planEl) {
         planEl.textContent = buildNaturalDayPlan(day, blocks);
       }
@@ -1434,6 +1404,9 @@
       if (!target) {
         headlineEl.textContent = 'Vandaag geen verplichte blokken — pak zelf een 25-minuten sprint.';
         detailEl.textContent = 'Ga naar Schoolverhaal of Sector Leren en beantwoord de terugkoppelvragen.';
+        if (startBtn) {
+          startBtn.onclick = () => switchTab('school');
+        }
         return;
       }
 
@@ -1453,19 +1426,16 @@
         };
       }
 
-      // Alleen telefoon-melding (ntfy) bij start van een actief blok — geen browser-popup als primaire weg
       const alertKey = `${day.iso}-${target.start}-${target.title}`;
       if (activeBlock && state.lastNotifiedKey !== alertKey) {
         state.lastNotifiedKey = alertKey;
         saveState();
-        // Alleen naar telefoon via ntfy (Safari-vriendelijk)
         if (state.ntfyTopic) {
           sendPhoneNudge(
             `Nu: ${target.title}`,
             `${target.start}–${target.end} • ${target.sub}`
           );
         }
-        // In-app banner blijft handig op laptop/tablet
         showCoachAlert(
           `Nu ga je doen: ${target.title}`,
           `${target.start}–${target.end} • ${target.sub}`,
@@ -1555,7 +1525,6 @@
       showToast('Dagplan naar je telefoon gestuurd');
     }
 
-    // Bij eerste open van de dag: eenmalig dagplan naar telefoon (als ntfy staat)
     async function maybeSendMorningPlan() {
       const day = SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0];
       const nowInfo = getEffectiveNow();
@@ -1950,11 +1919,25 @@
       }
     }
 
-    function saveReflection(kind) {
-      const inputEl = document.getElementById('school-reflection-input');
-      const text = inputEl.value.trim();
+    function saveReflection(kind = 'school') {
+      const isSector = kind === 'sector';
+      const inputEl = document.getElementById(isSector ? 'sector-note-input' : 'school-reflection-input');
+      const text = inputEl ? inputEl.value.trim() : '';
       if (!text) {
         showToast('Vul eerst in wat je hebt gelezen/geleerd');
+        return;
+      }
+      if (isSector) {
+        const sector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
+        state.watchlist.unshift({
+          id: Date.now(),
+          sector: sector.headline.replace('Kijk eens naar ', ''),
+          note: text
+        });
+        inputEl.value = '';
+        saveState();
+        renderWatchlist();
+        showToast('Observatie opgeslagen!');
         return;
       }
       const story = state.aiStory || SCHOOL_STORIES[state.storyIndex % SCHOOL_STORIES.length];
@@ -1969,7 +1952,7 @@
       showToast('Antwoord opgeslagen!');
     }
 
-    function renderReflectionsList(kind) {
+    function renderReflectionsList(kind = 'school') {
       const el = document.getElementById('school-saved-list');
       if (!el) return;
       if (!state.schoolReflections || state.schoolReflections.length === 0) {
@@ -1991,24 +1974,6 @@
       state.schoolReflections = state.schoolReflections.filter(x => x.id !== id);
       saveState();
       renderReflectionsList('school');
-    }
-
-    function saveToWatchlist() {
-      const note = document.getElementById('sector-note-input').value.trim();
-      if (!note) {
-        showToast('Schrijf eerst je antwoord/observatie');
-        return;
-      }
-      const sector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
-      state.watchlist.unshift({
-        id: Date.now(),
-        sector: sector.headline.replace('Kijk eens naar ', ''),
-        note
-      });
-      document.getElementById('sector-note-input').value = '';
-      saveState();
-      renderWatchlist();
-      showToast('Observatie opgeslagen!');
     }
 
     function deleteWatchlistItem(id) {
@@ -2153,7 +2118,6 @@
       loadState();
       state.activeTab = 'agenda';
 
-      // Altijd starten op de echte huidige dag (en tijd)
       const realToday = getEffectiveNow().todayIso;
       const foundTodayIdx = SCHEDULE_DAYS.findIndex(d => d.iso === realToday);
       if (foundTodayIdx !== -1) {
@@ -2169,16 +2133,13 @@
       updateTimerUI();
       switchTab('agenda');
 
-      // Bij openen: eenmalig dagplan naar telefoon (als ntfy is ingesteld)
       setTimeout(() => maybeSendMorningPlan(), 800);
 
-      // Elke 30 seconden klok + coach bijwerken zodat "Nu ga je dit doen" live blijft
       setInterval(() => {
         updateClocksAndDeviceLabel();
         renderAgenda();
       }, 30000);
 
-      // Extra: bij terugkomen naar de tab meteen actualiseren
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
           updateClocksAndDeviceLabel();
