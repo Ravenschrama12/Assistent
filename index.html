@@ -27,7 +27,7 @@
       background-color: var(--bg-main);
       color: var(--fg-main);
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
+      overscroll-behavior-y: auto;
     }
     h1, h2, h3, p, ul, li, figure, blockquote { margin: 0; }
     ul { list-style: none; padding: 0; }
@@ -265,9 +265,13 @@
     html, body {
       width: 100% !important;
       max-width: 100% !important;
-      overflow-x: hidden !important;
+      height: auto !important;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto !important; /* scrollen weer mogelijk */
       margin: 0;
       padding: 0;
+      -webkit-overflow-scrolling: touch;
     }
 
     #app-shell {
@@ -277,6 +281,8 @@
       margin-right: auto !important;
       min-height: 100svh;
       min-height: 100vh;
+      height: auto !important;
+      overflow: visible !important;
       display: flex !important;
       flex-direction: column !important;
       background-color: #000000;
@@ -294,6 +300,8 @@
       min-width: 0 !important;
       width: 100% !important;
       max-width: none !important;
+      height: auto !important;
+      overflow: visible !important;
       flex: 1 1 auto;
       display: flex !important;
       flex-direction: column !important;
@@ -1300,15 +1308,47 @@
 
     async function sendPhoneNudge(title, message) {
       const topic = (state.ntfyTopic || '').trim();
-      if (!topic || !GEMINI_WORKER_URL) return;
+      if (!topic) {
+        console.warn('ntfy: geen topic ingesteld');
+        return false;
+      }
+
+      const safeTitle = String(title || 'Mijn Assistent').slice(0, 120);
+      const safeMessage = String(message || '').slice(0, 1500);
+
+      // 1) Direct naar ntfy.sh (werkt ook zonder Worker)
       try {
-        await fetch(GEMINI_WORKER_URL.replace(/\/$/, '') + '/notify', {
+        const direct = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+          method: 'POST',
+          headers: {
+            'Title': safeTitle,
+            'Priority': 'default',
+          },
+          body: safeMessage,
+        });
+        if (direct.ok) return true;
+        console.warn('ntfy direct HTTP', direct.status);
+      } catch (e) {
+        console.warn('ntfy direct mislukt:', e);
+      }
+
+      // 2) Fallback via Worker
+      if (!GEMINI_WORKER_URL) return false;
+      try {
+        const res = await fetch(GEMINI_WORKER_URL.replace(/\/$/, '') + '/notify', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic, title, message })
+          body: JSON.stringify({ topic, title: safeTitle, message: safeMessage })
         });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          console.warn('ntfy worker fout:', err.error || res.status);
+          return false;
+        }
+        return true;
       } catch (e) {
-        console.warn('ntfy melding mislukt:', e);
+        console.warn('ntfy worker mislukt:', e);
+        return false;
       }
     }
 
