@@ -103,7 +103,8 @@ async function callGeminiJson(apiKey, prompt) {
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {
-        temperature: 0.7,
+        temperature: 0.65,
+        maxOutputTokens: 1024,
         responseMimeType: "application/json",
       },
     }),
@@ -127,7 +128,7 @@ async function sendNtfy(topic, title, message) {
   const res = await fetch(url, {
     method: "POST",
     headers: {
-      "Title": String(title || "Mijn Assistent").slice(0, 120),
+      "Title": String(title || "Mijn Assistent").replace(/[^\x20-\x7E]/g, "-").slice(0, 120),
       "Priority": "default",
     },
     body: String(message || "").slice(0, 1500),
@@ -289,7 +290,7 @@ async function handleGenerate(request, env) {
 
   if (type === "sector") {
     const prompt = [
-      "Schrijf in het Nederlands een sectoranalyse voor een student met interesse in investment banking.",
+      "Schrijf in het Nederlands een beknopte, scherpe sectoranalyse voor een student met interesse in investment banking.",
       context ? `Focus: ${context}` : "",
       "Geef uitsluitend geldige JSON terug:",
       '{"headline":"Kijk eens naar <Sectornaam>","intro":"2-3 zinnen over hoe de sector en waardeketen werken.","why":"2-3 zinnen waarom dit interessant is voor analyse (moats, marges, risico\'s).","questions":["Vraag 1","Vraag 2","Vraag 3"]}',
@@ -301,10 +302,10 @@ async function handleGenerate(request, env) {
   }
 
   const prompt = [
-    "Schrijf in het Nederlands een boeiend, informatief hoofdstuk (als een kort boekhoofdstuk) voor een hbo-student.",
+    "Schrijf in het Nederlands een boeiend, beknopt hoofdstuk (3 alinea's) voor een hbo-student.",
     context ? `Focus: ${context}` : "Focus: tuinbouw, agribusiness, logistiek of plant/bodem.",
     "Geef uitsluitend geldige JSON terug:",
-    '{"title":"Titel van het hoofdstuk","readTime":"Leestijd: circa 4 min","paragraphs":["Alinea 1...","Alinea 2...","Alinea 3..."],"takeaways":["Kernpunt 1","Kernpunt 2","Kernpunt 3"],"questions":["Terugkoppelvraag 1","Terugkoppelvraag 2","Terugkoppelvraag 3"]}',
+    '{"title":"Titel van het hoofdstuk","readTime":"Leestijd: circa 3 min","paragraphs":["Alinea 1...","Alinea 2...","Alinea 3..."],"takeaways":["Kernpunt 1","Kernpunt 2","Kernpunt 3"],"questions":["Terugkoppelvraag 1","Terugkoppelvraag 2","Terugkoppelvraag 3"]}',
   ]
     .filter(Boolean)
     .join("\n");
@@ -377,10 +378,10 @@ export default {
     const blocks = buildScheduledBlocksForDate(now.iso, now.weekday);
     if (!blocks.length) return;
 
-    // Zoek een blok dat binnen 5 tot 10 minuten begint (past bij een 5-minuten cron)
+    // Venster 1..10 min voor aanvang voorkomt dubbele meldingen bij een 10-minuten cron
     const upcoming = blocks.find((b) => {
       const diff = b.startMins - now.currentMins;
-      return diff > 0 && diff <= 10;
+      return diff >= 1 && diff <= 10;
     });
 
     if (upcoming) {
@@ -389,7 +390,7 @@ export default {
         sendNtfy(
           topic,
           `Over ${minsUntil} min: ${upcoming.title}`,
-          `${upcoming.start}–${upcoming.end} • ${upcoming.sub}`
+          `${upcoming.start}-${upcoming.end} - ${upcoming.sub}`
         )
       );
     }
