@@ -17,6 +17,7 @@
       --accent-slate: #263244;
       --border-strong: #000000;
     }
+
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
@@ -33,11 +34,38 @@
     .hidden { display: none !important; }
     .surface-main { background-color: var(--bg-main); color: var(--fg-main); }
 
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .book-prose {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      opacity: 0.95;
+    }
+    .book-prose p {
+      margin: 0 0 1.35rem;
+      line-height: 1.85;
+    }
+    .book-prose p:first-of-type::first-letter {
+      float: left;
+      font-size: 3rem;
+      line-height: 0.85;
+      padding-right: 0.55rem;
+      padding-top: 0.2rem;
+      font-weight: 700;
+    }
+
     #app-shell {
       width: 100%;
       margin: 0 auto;
       max-width: 480px;
-      min-height: 100vh;
+      min-height: 100svh;
       display: flex;
       flex-direction: column;
       background: #000000;
@@ -47,6 +75,7 @@
     body.light-mode #app-shell { background: #FFFFFF; color: #000000; }
 
     #desktop-sidebar, #laptop-right-rail { display: none; }
+
     #top-header {
       position: sticky;
       top: 0;
@@ -56,28 +85,51 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       background: #000000;
       border-bottom: 1px solid #263244;
     }
     body.light-mode #top-header { background: #FFFFFF; }
 
-    #feed-container { flex: 1; padding: 20px 14px 96px; min-width: 0; }
+    #feed-container {
+      flex: 1;
+      padding: 20px 14px 96px;
+      min-width: 0;
+    }
     .tab-view { display: flex; flex-direction: column; gap: 16px; }
 
-    #coach-now-card, .rounded-\[28px\], .rounded-\[26px\], .rounded-\[24px\] {
+    #coach-now-card,
+    #view-school > div.rounded-\[28px\],
+    #view-sector > div > div:first-child,
+    #view-news > div.rounded-\[28px\],
+    #view-news > div > div.rounded-\[24px\],
+    #laptop-right-rail > div.bg-\[\#263244\] {
       background: #263244;
       color: #FFFFFF;
       border-radius: 24px;
       padding: 18px;
       border: 1px solid rgba(255,255,255,0.15);
     }
+
+    #view-sector > div > div:nth-child(2),
+    #view-news > div > article,
+    #laptop-right-rail > div.border {
+      border-radius: 24px;
+      padding: 18px;
+      border: 1px solid #263244;
+    }
+
     #agenda-frame {
       border-radius: 26px;
       border: 2px solid #FFFFFF;
       background: #000000;
       overflow: hidden;
     }
-    body.light-mode #agenda-frame { border-color: #000000; background: #FFFFFF; color: #000000; }
+    body.light-mode #agenda-frame {
+      border-color: #000000;
+      background: #FFFFFF;
+      color: #000000;
+    }
     #agenda-frame > div {
       padding: 16px;
       display: flex;
@@ -110,6 +162,7 @@
       padding: 8px 12px;
       font-size: 12px;
     }
+
     textarea, input[type="text"], input[type="time"], select {
       width: 100%;
       background: #000000;
@@ -162,6 +215,7 @@
       pointer-events: none;
       transition: opacity 0.2s ease;
     }
+
     #coach-alert-banner {
       position: fixed;
       bottom: 76px;
@@ -177,6 +231,7 @@
       flex-direction: column;
       gap: 8px;
     }
+
     #goal-modal, #settings-modal {
       position: fixed;
       inset: 0;
@@ -229,7 +284,9 @@
         font-size: 13px;
       }
       #bottom-nav { display: none; }
-      #feed-container { padding-bottom: 32px; }
+      #feed-container { padding: 24px 20px 32px; }
+      #book-content { columns: 2; column-gap: 28px; }
+      #view-news > div:nth-child(2) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     }
 
     @media (min-width: 1200px) {
@@ -248,10 +305,13 @@
         border-left: 1px solid #263244;
         padding: 20px;
       }
+      #feed-container { padding: 28px; }
+      #book-content { columns: 1; }
+      #view-news > div:nth-child(2) { display: flex; flex-direction: column; gap: 12px; }
     }
   </style>
 </head>
-<body class="surface-main">
+<body class="min-h-screen font-sans antialiased surface-main">
 
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#FFFFFF] text-[#000000] border border-[#263244] text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
     Opgeslagen!
@@ -382,7 +442,7 @@
             </div>
             <div class="flex flex-wrap gap-2">
               <button onclick="planTomorrow()" class="px-3 py-2 rounded-xl border border-[#FFFFFF]/25 text-xs font-semibold hover:bg-[#000000]/30 transition">
-                Plan morgen alvast →
+                Plan morgen alvast &rarr;
               </button>
               <button onclick="forceRefreshAIDayPlan()" class="px-3 py-2 rounded-xl border border-[#FFFFFF]/25 text-xs font-semibold hover:bg-[#000000]/30 transition">
                 AI-plan ophalen (1 call)
@@ -444,7 +504,7 @@
             </h2>
           </div>
 
-          <p id="school-ai-status" class="text-xs opacity-70" aria-live="polite">Standaardhoofdstuk actief (geen API-usage). Klik onderaan voor een nieuw AI-verhaal.</p>
+          <p id="school-ai-status" class="text-xs opacity-70" aria-live="polite">Standaardhoofdstuk actief (0 API-calls). Klik onderaan voor een nieuw AI-verhaal zodra Gemini is gekoppeld.</p>
           <article id="book-content" class="book-prose font-serif text-[16px] md:columns-2 xl:columns-1 md:gap-8 opacity-95">
           </article>
 
@@ -481,11 +541,11 @@
         </section>
 
         <section id="view-sector" class="tab-view hidden fade-in space-y-4">
-          <p id="sector-ai-status" class="text-xs opacity-70" aria-live="polite">Standaardsector actief (geen API-usage). Klik rechtsboven voor een nieuwe AI-sector.</p>
+          <p id="sector-ai-status" class="text-xs opacity-70" aria-live="polite">Standaardsector actief (0 API-calls). AI-sector wordt geladen zodra Gemini is gekoppeld en je op de knop klikt.</p>
           <div class="grid grid-cols-1 gap-4 items-start">
 
             <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-6 space-y-4">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <span id="sector-counter" class="text-xs uppercase tracking-wider text-[#FFFFFF]/75">Sector 1 &bull; Investment Banking</span>
                 <button id="next-sector-button" onclick="nextSector()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#000000] text-[#FFFFFF] hover:opacity-90 transition">
                   Genereer nieuwe sector (1 call) &rarr;
