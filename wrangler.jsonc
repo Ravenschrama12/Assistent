@@ -3,6 +3,6 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-10",
   "triggers": {
-    "crons": ["*/5 * * * *"]
+    "crons": ["*/10 7-22 * * *"]
   }
 }
