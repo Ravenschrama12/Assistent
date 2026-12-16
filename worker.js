@@ -4,7 +4,7 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
-const GEMINI_MODEL = "gemini-3.5-flash";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 // Vaste schoollessen op basis van de dagagenda (tijden in HH:MM)
 const SCHEDULE_LESSONS_BY_ISO = {
