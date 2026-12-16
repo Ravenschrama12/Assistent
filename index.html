@@ -467,10 +467,7 @@
 </head>
 <body class="min-h-screen font-sans antialiased surface-main">
 
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#FFFFFF] text-[#000000] border border-[#263244] text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
-    Opgeslagen!
-  </div>
-
+  
   <div id="coach-alert-banner" class="hidden fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-[420px] z-40 rounded-3xl bg-[#FFFFFF] text-[#000000] border-2 border-[#263244] p-4 shadow-2xl fade-in space-y-2">
     <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#263244]">
       <span id="coach-alert-tag">ACTIEF BLOK</span>
@@ -2456,11 +2453,8 @@
       switchTab(state.activeTab);
     }
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.opacity = '1';
-      setTimeout(() => { t.style.opacity = '0'; }, 2200);
+    function showToast(_msg) {
+      // Toast uitgeschakeld op verzoek
     }
 
     function escapeHTML(str) {
