@@ -4,27 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mijn Dag — Persoonlijke AI Assistent</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-  <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap)" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            serif: ['Lora', 'Georgia', 'serif'],
-          },
-          colors: {
-            pureBlack: '#000000',
-            pureWhite: '#FFFFFF',
-            slateDeep: '#263244',
-          }
-        }
-      }
-    }
-  </script>
   <style>
     :root {
       --bg-main: #000000;
@@ -38,74 +17,241 @@
       --accent-slate: #263244;
       --border-strong: #000000;
     }
-
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
     body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg-main);
       color: var(--fg-main);
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
     }
+    svg { width: 18px; height: 18px; flex-shrink: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 0; }
+    .hidden { display: none !important; }
+    .surface-main { background-color: var(--bg-main); color: var(--fg-main); }
 
-    .surface-main {
-      background-color: var(--bg-main);
-      color: var(--fg-main);
+    #app-shell {
+      width: 100%;
+      margin: 0 auto;
+      max-width: 480px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #000000;
+      color: #FFFFFF;
+      position: relative;
     }
+    body.light-mode #app-shell { background: #FFFFFF; color: #000000; }
 
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    #desktop-sidebar, #laptop-right-rail { display: none; }
+    #top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 56px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #000000;
+      border-bottom: 1px solid #263244;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    body.light-mode #top-header { background: #FFFFFF; }
+
+    #feed-container { flex: 1; padding: 20px 14px 96px; min-width: 0; }
+    .tab-view { display: flex; flex-direction: column; gap: 16px; }
+
+    #coach-now-card, .rounded-\[28px\], .rounded-\[26px\], .rounded-\[24px\] {
+      background: #263244;
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,0.15);
     }
-    .fade-in {
-      animation: fadeIn 0.22s ease-out;
+    #agenda-frame {
+      border-radius: 26px;
+      border: 2px solid #FFFFFF;
+      background: #000000;
+      overflow: hidden;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    body.light-mode #agenda-frame { border-color: #000000; background: #FFFFFF; color: #000000; }
+    #agenda-frame > div {
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #263244;
     }
-    .book-prose p {
-      margin-bottom: 1.45rem;
-      line-height: 1.9;
+    #agenda-frame > div:last-child { border-bottom: 0; }
+
+    button[class*="bg-[#FFFFFF]"] {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 12px;
     }
-    .book-prose p:first-of-type::first-letter {
-      float: left;
-      font-size: 3.15rem;
-      line-height: 0.85;
-      padding-right: 0.55rem;
-      padding-top: 0.2rem;
+    button[class*="bg-[#000000]"] {
+      background: #000000 !important;
+      color: #FFFFFF !important;
+      border-radius: 12px;
+      padding: 8px 12px;
       font-weight: 600;
+      font-size: 12px;
+    }
+    button[class*="border"] {
+      border: 1px solid rgba(255,255,255,0.25) !important;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    textarea, input[type="text"], input[type="time"], select {
+      width: 100%;
+      background: #000000;
+      color: #FFFFFF;
+      border: 1px solid #263244;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
     }
 
-    #app-shell { min-height: 100svh; }
-    #feed-container { min-width: 0; }
-    #agenda-frame > div { min-width: 0; }
-    @media (max-width: 767px) {
-      #app-shell { width: 100%; max-width: 480px; }
-      #feed-container { padding-left: 14px; padding-right: 14px; }
-      #agenda-frame { border-radius: 22px; }
-      #agenda-frame > div { padding: 16px 14px; gap: 10px; }
-      #agenda-frame > div > span { white-space: nowrap; font-size: 11px; }
-      #current-date-label { font-size: 15px; }
-      #timer-display { font-size: 12px; }
-      #bottom-nav button { min-width: 0; padding-left: 8px; padding-right: 8px; }
-      #bottom-nav button span { font-size: 10px; }
-      #book-content { columns: 1; }
+    #bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 64px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: #000000;
+      border-top: 1px solid #263244;
     }
-    @media (min-width: 768px) and (max-width: 1199px) {
-      #app-shell { max-width: 960px; }
-      #feed-container { padding-left: 20px; padding-right: 20px; }
-      #agenda-frame { border-radius: 26px; }
+    body.light-mode #bottom-nav { background: #FFFFFF; }
+    #bottom-nav button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 6px 8px;
     }
+
+    #toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: #000000;
+      border: 1px solid #263244;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #coach-alert-banner {
+      position: fixed;
+      bottom: 76px;
+      left: 16px;
+      right: 16px;
+      z-index: 40;
+      background: #FFFFFF;
+      color: #000000;
+      border: 2px solid #263244;
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #goal-modal, #settings-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0,0,0,0.85);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    #goal-modal > div, #settings-modal > div {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #263244;
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      #app-shell {
+        max-width: 960px;
+        display: grid;
+        grid-template-columns: 210px minmax(0, 1fr);
+      }
+      #desktop-sidebar {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        border-right: 1px solid #263244;
+        padding: 20px;
+      }
+      #desktop-sidebar nav { display: flex; flex-direction: column; gap: 6px; margin-top: 20px; }
+      #desktop-sidebar nav button {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        text-align: left;
+        font-size: 13px;
+      }
+      #bottom-nav { display: none; }
+      #feed-container { padding-bottom: 32px; }
+    }
+
     @media (min-width: 1200px) {
-      #app-shell { max-width: 1380px; }
-      #feed-container { padding-left: 28px; padding-right: 28px; }
-      #agenda-frame { border-radius: 30px; }
+      #app-shell {
+        max-width: 1380px;
+        grid-template-columns: 240px minmax(0, 1fr) 340px;
+      }
+      #laptop-right-rail {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        border-left: 1px solid #263244;
+        padding: 20px;
+      }
     }
   </style>
 </head>
-<body class="min-h-screen font-sans antialiased surface-main">
+<body class="surface-main">
 
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#FFFFFF] text-[#000000] border border-[#263244] text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
     Opgeslagen!
