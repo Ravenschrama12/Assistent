@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mijn Dag — Persoonlijke AI Assistent</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+  <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap)" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -113,7 +113,7 @@
 
   <div id="coach-alert-banner" class="hidden fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-[420px] z-40 rounded-3xl bg-[#FFFFFF] text-[#000000] border-2 border-[#263244] p-4 shadow-2xl fade-in space-y-2">
     <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#263244]">
-      <span id="coach-alert-tag">ACTIEF BLOK GESTART</span>
+      <span id="coach-alert-tag">ACTIEF BLOK</span>
       <button onclick="dismissCoachAlert()" class="text-base leading-none px-1">&times;</button>
     </div>
     <p id="coach-alert-title" class="text-sm font-bold leading-snug"></p>
@@ -213,7 +213,7 @@
               <div class="space-y-1 min-w-0">
                 <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#FFFFFF]/75 font-semibold">
                   <span>Jouw Assistent Zegt</span>
-                  <span id="coach-alert-status-pill" class="px-2 py-0.5 rounded-full bg-[#000000] text-[#FFFFFF]">Live Coach</span>
+                  <span id="coach-alert-status-pill" class="px-2 py-0.5 rounded-full bg-[#000000] text-[#FFFFFF]">Zuinige Modus</span>
                 </div>
                 <p id="coach-now-headline" class="text-sm md:text-base font-bold leading-snug">Nu ga je aan de slag met je eerstvolgende blok</p>
                 <p id="coach-now-detail" class="text-xs text-[#FFFFFF]/80 leading-relaxed"></p>
@@ -228,7 +228,10 @@
               </div>
             </div>
             <div class="rounded-2xl bg-[#000000]/45 border border-[#FFFFFF]/10 p-3 space-y-1.5">
-              <p class="text-[11px] uppercase tracking-wider font-semibold text-[#FFFFFF]/70">Dagplan vandaag</p>
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] uppercase tracking-wider font-semibold text-[#FFFFFF]/70">Dagplan vandaag</p>
+                <span id="dayplan-source-badge" class="text-[10px] opacity-65">Lokaal overzicht</span>
+              </div>
               <p id="coach-day-plan" class="text-xs leading-relaxed text-[#FFFFFF]/90">Wordt geladen…</p>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -236,7 +239,7 @@
                 Plan morgen alvast →
               </button>
               <button onclick="forceRefreshAIDayPlan()" class="px-3 py-2 rounded-xl border border-[#FFFFFF]/25 text-xs font-semibold hover:bg-[#000000]/30 transition">
-                AI-plan vernieuwen
+                AI-plan ophalen (1 call)
               </button>
               <button onclick="sendDayPlanToPhone()" class="px-3 py-2 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-semibold hover:opacity-90 transition">
                 Stuur dagplan naar telefoon
@@ -287,7 +290,7 @@
 
           <div class="border-b border-[#263244] pb-4 space-y-1.5">
             <div class="flex items-center justify-between text-xs opacity-70">
-              <span id="chapter-label">Hoofdstuk 1 van 4 &bull; Tuinbouw &amp; Agribusiness</span>
+              <span id="chapter-label">Hoofdstuk 1 &bull; Tuinbouw &amp; Agribusiness</span>
               <span id="chapter-readtime">Leestijd: 4 min</span>
             </div>
             <h2 id="story-title" class="text-2xl md:text-3xl font-bold tracking-tight pt-1">
@@ -295,7 +298,7 @@
             </h2>
           </div>
 
-          <p id="school-ai-status" class="text-xs opacity-70" aria-live="polite">AI-verhaal wordt geladen zodra Gemini is gekoppeld.</p>
+          <p id="school-ai-status" class="text-xs opacity-70" aria-live="polite">Standaardhoofdstuk actief (geen API-usage). Klik onderaan voor een nieuw AI-verhaal.</p>
           <article id="book-content" class="book-prose font-serif text-[16px] md:columns-2 xl:columns-1 md:gap-8 opacity-95">
           </article>
 
@@ -326,20 +329,20 @@
 
           <div class="pt-4 border-t border-[#263244]">
             <button id="next-story-button" onclick="nextStory()" class="w-full py-3.5 px-4 rounded-2xl bg-[#FFFFFF] text-[#000000] font-semibold text-sm hover:opacity-90 transition">
-              Genereer nieuw AI-verhaal &rarr;
+              Genereer nieuw AI-verhaal (1 call) &rarr;
             </button>
           </div>
         </section>
 
         <section id="view-sector" class="tab-view hidden fade-in space-y-4">
-          <p id="sector-ai-status" class="text-xs opacity-70" aria-live="polite">AI-sector wordt geladen zodra Gemini is gekoppeld.</p>
+          <p id="sector-ai-status" class="text-xs opacity-70" aria-live="polite">Standaardsector actief (geen API-usage). Klik rechtsboven voor een nieuwe AI-sector.</p>
           <div class="grid grid-cols-1 gap-4 items-start">
 
             <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-6 space-y-4">
               <div class="flex items-center justify-between">
-                <span id="sector-counter" class="text-xs uppercase tracking-wider text-[#FFFFFF]/75">Sector 1 / 5 &bull; Investment Banking</span>
+                <span id="sector-counter" class="text-xs uppercase tracking-wider text-[#FFFFFF]/75">Sector 1 &bull; Investment Banking</span>
                 <button id="next-sector-button" onclick="nextSector()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#000000] text-[#FFFFFF] hover:opacity-90 transition">
-                  Genereer nieuwe sector &rarr;
+                  Genereer nieuwe sector (1 call) &rarr;
                 </button>
               </div>
 
@@ -609,12 +612,10 @@
       </div>
 
       <div class="pt-1 border-t border-[#FFFFFF]/15 space-y-1.5">
-        <label class="block text-xs font-semibold">Telefoonmeldingen (ntfy) — aanbevolen op iPhone/Safari</label>
+        <label class="block text-xs font-semibold">Telefoonmeldingen (ntfy)</label>
         <input id="input-ntfy-topic" type="text" placeholder="Bijv. Egb3rt" class="w-full rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 px-3 py-2 text-sm" />
         <p class="text-[11px] opacity-70 leading-relaxed">
-          1) Abonneer in de <strong>ntfy</strong>-app op exact dezelfde topic-naam.<br/>
-          2) Als de app openstaat stuurt hij een seintje bij vooraankondiging en start van een blok.<br/>
-          3) Voor automatische meldingen terwijl je telefoon/browser gesloten is: zet ook de <code>cron</code> in <code>worker.js</code> aan.
+          Zuinig ingericht: AI-verhalen en sectoren worden alleen aangemaakt als jij erop klikt, en dagplannen blijven lokaal gecachet per datum.
         </p>
       </div>
 
@@ -860,7 +861,8 @@
       }
     ];
 
-    const GEMINI_WORKER_URL = 'https://assistent.raven12schrama.workers.dev';
+    const GEMINI_WORKER_URL = '[https://assistent.raven12schrama.workers.dev](https://assistent.raven12schrama.workers.dev)';
+    const DAYPLAN_STORAGE_KEY = 'zen_dayplan_cache_v1';
 
     let state = {
       activeTab: 'agenda',
@@ -889,11 +891,14 @@
 
     let activeModalTaskKey = null;
     let currentCoachBlock = null;
+    let dayPlanCache = {};
 
     function loadState() {
       try {
         const saved = localStorage.getItem('zen_assistant_v5');
         if (saved) state = { ...state, ...JSON.parse(saved) };
+        const cachedPlans = localStorage.getItem(DAYPLAN_STORAGE_KEY);
+        if (cachedPlans) dayPlanCache = JSON.parse(cachedPlans) || {};
       } catch (e) {
         console.error(e);
       }
@@ -902,6 +907,16 @@
     function saveState() {
       try {
         localStorage.setItem('zen_assistant_v5', JSON.stringify(state));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function saveDayPlanCache() {
+      try {
+        const entries = Object.entries(dayPlanCache).slice(-14);
+        dayPlanCache = Object.fromEntries(entries);
+        localStorage.setItem(DAYPLAN_STORAGE_KEY, JSON.stringify(dayPlanCache));
       } catch (e) {
         console.error(e);
       }
@@ -953,7 +968,7 @@
           new Notification(title, { body: sub });
         } catch {}
       }
-      if (forcePhone || state.ntfyTopic) {
+      if (forcePhone && state.ntfyTopic) {
         sendPhoneNudge(title, sub);
       }
     }
@@ -966,16 +981,6 @@
       const fn = currentCoachBlock?.onActionFn;
       dismissCoachAlert();
       if (typeof fn === 'function') fn();
-    }
-
-    function updateNotifPermissionLabel() {
-      const el = document.getElementById('notif-permission-label');
-      if (!el) return;
-      if (!('Notification' in window)) {
-        el.textContent = 'Status: niet ondersteund';
-      } else {
-        el.textContent = `Status: ${Notification.permission}`;
-      }
     }
 
     function getEffectiveNow() {
@@ -1014,8 +1019,6 @@
       if (!TAB_ORDER.includes(tabName)) tabName = 'agenda';
       state.activeTab = tabName;
       saveState();
-      if (tabName === 'school' && !state.aiStoryLoaded) generateAIContent('school');
-      if (tabName === 'sector' && !state.aiSectorLoaded) generateAIContent('sector');
 
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
       const activeEl = document.getElementById(`view-${tabName}`);
@@ -1259,8 +1262,6 @@
       return parts.join(' ') || 'Kijk in de agenda voor de exacte blokken.';
     }
 
-    const dayPlanCache = {};
-
     function buildDayPlanPrompt(day, blocks, nowInfo) {
       const scheduleLines = (blocks || []).map(b => {
         const kindLabel = {
@@ -1280,39 +1281,21 @@
       return [
         'Je bent de persoonlijke dag-coach van een hbo-student (tuinbouw/agribusiness + interesse in investment banking).',
         'Schrijf in het Nederlands een kort, helder dagplan in spreektaal — alsof je tegen hem praat.',
-        '',
-        'DOEL:',
-        '- Zoveel mogelijk zinvolle voortgang vandaag',
-        '- Zonder uitputting: eerst herstel, dan focusblokken van ~25 min',
-        '- Duidelijke volgorde: wat eerst, wat daarna, wanneer rust',
-        '',
-        'REGELS:',
-        '- Max 4–6 zinnen of korte opsomming',
-        '- Noem concrete tijden en de belangrijkste taken',
-        '- Als er lessen zijn: begin daarmee, daarna verplichte rust/eten, daarna studiefocus',
-        '- Als het al later is op de dag: focus alleen op wat NOG relevant is (niet het hele ochtendprogramma herhalen)',
-        '- Geen marketingtaal, geen "je kunt dit", gewoon: dit doe je',
-        '- Eindig met één zin over het eerstvolgende concrete blok (nu of straks)',
-        '',
+        'Max 4-5 zinnen, noem concrete tijden, focus op wat nog relevant is en eindig met de eerstvolgende stap.',
         `Datum: ${day.label} (${day.iso}).`,
         nowLine,
         day.holiday ? 'Let op: vakantiedag.' : '',
-        '',
-        'Agenda-blokken (vast):',
+        'Agenda-blokken:',
         scheduleLines || '- (geen blokken)',
-        '',
-        'Geef uitsluitend geldige JSON terug (geen markdown):',
-        '{',
-        '  "plan": "Het dagplan in spreektaal (4-6 zinnen of korte bullets met \\n).",',
-        '  "nextAction": "Eén zin: wat je NU of als volgende moet doen.",',
-        '  "phonePush": "Max 2 korte zinnen, geschikt als telefoonmelding."',
-        '}'
+        'Geef uitsluitend geldige JSON terug:',
+        '{"plan":"Het dagplan in spreektaal.","nextAction":"Eén zin: wat je NU of als volgende moet doen.","phonePush":"Max 2 korte zinnen voor een telefoonmelding."}'
       ].filter(Boolean).join('\n');
     }
 
     async function generateAIDayPlan(day, blocks, nowInfo, force = false) {
       const cacheKey = day.iso;
       if (!force && dayPlanCache[cacheKey]) return dayPlanCache[cacheKey];
+      if (!force) return null;
       if (!GEMINI_WORKER_URL || GEMINI_WORKER_URL.includes('VUL_HIER')) return null;
 
       try {
@@ -1330,6 +1313,7 @@
         if (!response.ok) throw new Error(data.error || 'dayplan mislukt');
         if (!data.plan) throw new Error('Geen plan in antwoord');
         dayPlanCache[cacheKey] = data;
+        saveDayPlanCache();
         return data;
       } catch (err) {
         console.warn('AI-dagplan mislukt, gebruik lokaal plan:', err.message);
@@ -1337,22 +1321,18 @@
       }
     }
 
-    async function refreshDayPlanUI(day, blocks, nowInfo, forceAI = false) {
+    function applyDayPlanToUI(day, blocks) {
       const planEl = document.getElementById('coach-day-plan');
+      const sourceBadge = document.getElementById('dayplan-source-badge');
       if (!planEl) return;
 
-      const localPlan = buildNaturalDayPlan(day, blocks);
-      planEl.textContent = localPlan;
-
-      const ai = await generateAIDayPlan(day, blocks, nowInfo, forceAI);
-      if (ai && ai.plan) {
-        planEl.textContent = ai.plan;
-        if (ai.nextAction) {
-          const detailEl = document.getElementById('coach-now-detail');
-          if (detailEl && !detailEl.dataset.locked) {
-            detailEl.textContent = ai.nextAction;
-          }
-        }
+      const cached = dayPlanCache[day.iso];
+      if (cached && cached.plan) {
+        planEl.textContent = cached.plan;
+        if (sourceBadge) sourceBadge.textContent = 'AI-plan (gecachet)';
+      } else {
+        planEl.textContent = buildNaturalDayPlan(day, blocks);
+        if (sourceBadge) sourceBadge.textContent = 'Lokaal overzicht (0 API-calls)';
       }
     }
 
@@ -1363,8 +1343,10 @@
       const planEl = document.getElementById('coach-day-plan');
       if (planEl) planEl.textContent = 'AI maakt nieuw dagplan…';
       delete dayPlanCache[day.iso];
-      await refreshDayPlanUI(day, blocks, nowInfo, true);
-      showToast('AI-dagplan vernieuwd');
+      saveDayPlanCache();
+      await generateAIDayPlan(day, blocks, nowInfo, true);
+      applyDayPlanToUI(day, blocks);
+      showToast('AI-dagplan opgehaald en opgeslagen');
     }
 
     function getCurrentStatusTarget(day, blocks, nowInfo) {
@@ -1400,14 +1382,10 @@
     function updateCoachForDay(day, blocks, nowInfo) {
       const headlineEl = document.getElementById('coach-now-headline');
       const detailEl = document.getElementById('coach-now-detail');
-      const planEl = document.getElementById('coach-day-plan');
       const startBtn = document.getElementById('coach-now-start-btn');
       if (!headlineEl || !detailEl) return;
 
-      if (planEl) {
-        planEl.textContent = buildNaturalDayPlan(day, blocks);
-      }
-      refreshDayPlanUI(day, blocks, nowInfo, false);
+      applyDayPlanToUI(day, blocks);
 
       const status = getCurrentStatusTarget(day, blocks, nowInfo);
       const target = status.block;
@@ -1455,15 +1433,12 @@
             : `Nu: ${target.title}`;
           const notifyBody = `${target.start}–${target.end} • ${target.sub}`;
 
-          if (state.ntfyTopic) {
-            sendPhoneNudge(notifyTitle, notifyBody);
-          }
           showCoachAlert(
             notifyTitle,
             notifyBody,
             target.actionType ? 'Open blok' : 'Start timer',
             startBtn?.onclick,
-            false
+            true
           );
         }
       }
@@ -1479,7 +1454,6 @@
 
       if (!target || status.mode === 'none') {
         const msg = `Het is nu ${nowInfo.hhmm}. Er staat nu geen gepland blok meer; pak eventueel zelf 25 min voor Schoolverhaal of Sector Leren.`;
-        if (forcePhone) sendPhoneNudge(`Nu (${nowInfo.hhmm}): Geen blok gepland`, msg);
         showCoachAlert(`Nu (${nowInfo.hhmm}): Geen blok gepland`, msg, 'Open Schoolverhaal', () => switchTab('school'), forcePhone);
         if (forcePhone && !state.ntfyTopic) {
           showToast('Zet eerst je ntfy-topic in Instellingen');
@@ -1496,8 +1470,6 @@
           ? `Nu bezig: ${target.title}`
           : `Volgend blok (${target.start}): ${target.title}`;
       const body = `Nu ${nowInfo.hhmm} • Blok ${target.start}–${target.end} • ${target.sub}`;
-
-      if (forcePhone) sendPhoneNudge(title, body);
 
       showCoachAlert(
         title,
@@ -1522,7 +1494,7 @@
       document.getElementById('coach-now-start-btn')?.click();
     }
 
-    async function planTomorrow() {
+    function planTomorrow() {
       const nextIdx = state.dayIndex + 1;
       if (nextIdx >= SCHEDULE_DAYS.length) {
         showToast('Geen volgende dag in de agenda');
@@ -1532,34 +1504,31 @@
       saveState();
       renderAgenda();
       const day = SCHEDULE_DAYS[state.dayIndex];
-      const nowInfo = getEffectiveNow();
       const blocks = buildDayBlocks(day);
-      showToast('Morgen wordt gepland…');
-      const ai = await generateAIDayPlan(day, blocks, nowInfo, true);
-      const plan = (ai && (ai.phonePush || ai.plan)) || buildNaturalDayPlan(day, blocks);
+      const cached = dayPlanCache[day.iso];
+      const plan = (cached && (cached.phonePush || cached.plan)) || buildNaturalDayPlan(day, blocks);
       if (state.ntfyTopic) {
         sendPhoneNudge(`Morgen: ${day.label}`, plan);
       }
-      showToast('Morgen gepland');
+      showToast('Morgen geopend (0 API-calls)');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    async function sendDayPlanToPhone() {
+    function sendDayPlanToPhone() {
       if (!state.ntfyTopic) {
         showToast('Zet eerst je ntfy-topic in Instellingen (telefoon)');
         openSettingsModal();
         return;
       }
       const day = SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0];
-      const nowInfo = getEffectiveNow();
       const blocks = buildDayBlocks(day);
-      const ai = await generateAIDayPlan(day, blocks, nowInfo, false);
-      const plan = (ai && (ai.phonePush || ai.plan)) || buildNaturalDayPlan(day, blocks);
+      const cached = dayPlanCache[day.iso];
+      const plan = (cached && (cached.phonePush || cached.plan)) || buildNaturalDayPlan(day, blocks);
       sendPhoneNudge(`Dagplan ${day.label}`, plan);
       showToast('Dagplan naar je telefoon gestuurd');
     }
 
-    async function maybeSendMorningPlan() {
+    function maybeSendMorningPlan() {
       const day = SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0];
       const nowInfo = getEffectiveNow();
       if (day.iso !== nowInfo.todayIso) return;
@@ -1567,8 +1536,8 @@
       if (localStorage.getItem(key)) return;
       if (!state.ntfyTopic) return;
       const blocks = buildDayBlocks(day);
-      const ai = await generateAIDayPlan(day, blocks, nowInfo, false);
-      const plan = (ai && (ai.phonePush || ai.plan)) || buildNaturalDayPlan(day, blocks);
+      const cached = dayPlanCache[day.iso];
+      const plan = (cached && (cached.phonePush || cached.plan)) || buildNaturalDayPlan(day, blocks);
       sendPhoneNudge(`Vandaag: ${day.label}`, plan);
       localStorage.setItem(key, '1');
     }
@@ -1758,7 +1727,6 @@
       document.getElementById('input-sim-time').value = state.simulatedTime || '';
       document.getElementById('input-sound-enabled').checked = Boolean(state.soundEnabled);
       document.getElementById('input-ntfy-topic').value = state.ntfyTopic || '';
-      updateNotifPermissionLabel();
       document.getElementById('settings-modal').classList.remove('hidden');
     }
 
@@ -1843,7 +1811,7 @@
       const idx = state.storyIndex % SCHOOL_STORIES.length;
       const story = state.aiStory || SCHOOL_STORIES[idx];
 
-      document.getElementById('chapter-label').textContent = state.aiStory ? 'AI-gegenereerd • Tuinbouw & Agribusiness' : `Hoofdstuk ${idx + 1} van ${SCHOOL_STORIES.length} • Tuinbouw & Agribusiness`;
+      document.getElementById('chapter-label').textContent = state.aiStory ? 'AI-gegenereerd • Tuinbouw & Agribusiness' : `Hoofdstuk ${idx + 1} • Tuinbouw & Agribusiness`;
       document.getElementById('chapter-readtime').textContent = story.readTime || 'Leestijd: circa 4 min';
       document.getElementById('story-title').textContent = story.title;
       document.getElementById('book-content').innerHTML = (story.paragraphs || []).map(p => `<p>${escapeHTML(p)}</p>`).join('');
@@ -1858,8 +1826,6 @@
     }
 
     function nextStory() {
-      state.aiStoryLoaded = false;
-      state.aiStory = null;
       document.getElementById('school-ai-feedback').classList.add('hidden');
       generateAIContent('school');
     }
@@ -1867,7 +1833,7 @@
     function renderSector() {
       const idx = state.sectorIndex % SECTORS.length;
       const sector = state.aiSector || SECTORS[idx];
-      document.getElementById('sector-counter').textContent = state.aiSector ? 'AI-GEGENEREERDE SECTOR • INVESTMENT BANKING' : `Sector ${idx + 1} / ${SECTORS.length} • Investment Banking`;
+      document.getElementById('sector-counter').textContent = state.aiSector ? 'AI-GEGENEREERDE SECTOR • INVESTMENT BANKING' : `Sector ${idx + 1} • Investment Banking`;
       document.getElementById('sector-headline').textContent = sector.headline;
       document.getElementById('sector-intro').textContent = sector.intro;
       document.getElementById('sector-why').textContent = sector.why;
@@ -1882,8 +1848,6 @@
     }
 
     function nextSector() {
-      state.aiSectorLoaded = false;
-      state.aiSector = null;
       document.getElementById('sector-ai-feedback').classList.add('hidden');
       generateAIContent('sector');
     }
@@ -1916,7 +1880,7 @@
           state.aiStory = {
             title: data.title,
             paragraphs: data.paragraphs,
-            readTime: data.readTime || 'Leestijd: circa 4 min',
+            readTime: data.readTime || 'Leestijd: circa 3 min',
             shortName: data.title,
             takeaways: data.takeaways || [],
             questions: data.questions || [
@@ -1927,7 +1891,7 @@
           };
           state.aiStoryLoaded = true;
           renderSchoolStory();
-          if (status) status.textContent = 'Nieuw verhaal gemaakt door Gemini.';
+          if (status) status.textContent = 'Nieuw verhaal gemaakt door Gemini (opgeslagen).';
         } else {
           if (!data.headline || !data.intro || !data.why) throw new Error('Gemini gaf geen geldige sector terug.');
           state.aiSector = {
@@ -1940,7 +1904,8 @@
           };
           state.aiSectorLoaded = true;
           renderSector();
-          if (status) status.textContent = 'Nieuwe sectoranalyse gemaakt door Gemini.';
+          updateSidePanels();
+          if (status) status.textContent = 'Nieuwe sectoranalyse gemaakt door Gemini (opgeslagen).';
         }
         saveState();
       } catch (error) {
@@ -1949,7 +1914,7 @@
       } finally {
         if (button) {
           button.disabled = false;
-          button.textContent = isSchool ? 'Genereer nieuw AI-verhaal →' : 'Genereer nieuwe sector →';
+          button.textContent = isSchool ? 'Genereer nieuw AI-verhaal (1 call) →' : 'Genereer nieuwe sector (1 call) →';
           button.classList.remove('opacity-60');
         }
       }
