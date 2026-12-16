@@ -26,7 +26,6 @@
     }
   </script>
   <style>
-    /* Strikt kleurenpalet: #000000, #FFFFFF en #263244 */
     :root {
       --bg-main: #000000;
       --fg-main: #FFFFFF;
@@ -50,17 +49,6 @@
     .surface-main {
       background-color: var(--bg-main);
       color: var(--fg-main);
-    }
-    .surface-header {
-      background-color: color-mix(in srgb, var(--bg-main) 94%, transparent);
-      color: var(--fg-main);
-    }
-    .border-strong {
-      border-color: var(--border-strong);
-    }
-    .btn-contrast {
-      background-color: var(--fg-main);
-      color: var(--bg-main);
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -90,7 +78,6 @@
       font-weight: 600;
     }
 
-    /* Responsieve verfijning voor telefoon, tablet en laptop */
     #app-shell { min-height: 100svh; }
     #feed-container { min-width: 0; }
     #agenda-frame > div { min-width: 0; }
@@ -125,7 +112,25 @@
     Opgeslagen!
   </div>
 
-  <!-- Responsieve Shell: Telefoon (1-kolom), Tablet (2-koloms), Laptop (3-koloms Command Center) -->
+  <!-- Actieve Coach Pop-up Banner ("Nu ga je dit doen") -->
+  <div id="coach-alert-banner" class="hidden fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-[420px] z-40 rounded-3xl bg-[#FFFFFF] text-[#000000] border-2 border-[#263244] p-4 shadow-2xl fade-in space-y-2">
+    <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#263244]">
+      <span id="coach-alert-tag">ACTIEF BLOK GESTART</span>
+      <button onclick="dismissCoachAlert()" class="text-base leading-none px-1">&times;</button>
+    </div>
+    <p id="coach-alert-title" class="text-sm font-bold leading-snug"></p>
+    <p id="coach-alert-sub" class="text-xs leading-relaxed opacity-85"></p>
+    <div class="flex gap-2 pt-1">
+      <button id="coach-alert-action" onclick="actOnCoachAlert()" class="flex-1 py-2 px-3 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-bold">
+        Start nu
+      </button>
+      <button onclick="dismissCoachAlert()" class="py-2 px-3 rounded-xl border border-[#263244] text-xs font-semibold">
+        Later
+      </button>
+    </div>
+  </div>
+
+  <!-- Responsieve Shell -->
   <div id="app-shell" class="w-full mx-auto max-w-[480px] md:max-w-[960px] xl:max-w-[1380px] min-h-screen flex flex-col md:grid md:grid-cols-[210px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_340px] bg-[#000000] text-[#FFFFFF] relative">
 
     <!-- TABLET & LAPTOP LINKER ZIJBALK -->
@@ -137,6 +142,7 @@
           </div>
           <div>
             <p class="font-bold text-sm tracking-tight">Mijn Assistent</p>
+            <p id="sidebar-clock" class="text-[11px] font-mono opacity-70">--:--</p>
           </div>
         </div>
 
@@ -158,23 +164,25 @@
             <span>Trade News</span>
           </button>
         </nav>
-
       </div>
 
       <div class="space-y-2 pt-4 border-t border-[#263244]">
+        <button onclick="triggerNowNudge(true)" class="w-full py-2.5 px-3 rounded-2xl bg-[#FFFFFF] text-[#000000] text-xs font-bold hover:opacity-90 transition">
+          Stuur mij nu een seintje
+        </button>
         <button onclick="openSettingsModal()" title="Instellen &amp; Tijd" aria-label="Instellen en tijd" class="w-full h-11 rounded-2xl bg-[#263244] text-[#FFFFFF] hover:opacity-90 transition flex items-center justify-center">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 00.34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 00-1.78.62l-.05.07h-3.4l-.05-.07a1.7 1.7 0 00-1.78-.62l-.08.02-1.7-2.94.06-.06A1.7 1.7 0 009.6 15l-.02-.08-2.94-1.7.02-.08a1.7 1.7 0 00-.62-1.78l-.07-.05v-3.4l.07-.05a1.7 1.7 0 00.62-1.78l-.02-.08 2.94-1.7.06.06a1.7 1.7 0 001.88.34l.08-.02 1.7-2.94.08.02a1.7 1.7 0 001.78-.62l.05-.07h3.4l.05.07a1.7 1.7 0 001.78.62l.08-.02 1.7 2.94-.06.06A1.7 1.7 0 0019.6 9l.02.08 2.94 1.7-.02.08a1.7 1.7 0 00.62 1.78l.07.05v3.4l-.07.05a1.7 1.7 0 00-.62 1.78z" transform="translate(-2 -2) scale(1.08)"/></svg>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
         </button>
         <button onclick="toggleContrastMode()" title="Wissel zwart/wit" aria-label="Wissel zwart en wit" class="w-full h-11 rounded-2xl border border-[#263244] text-[#FFFFFF] hover:opacity-80 transition flex items-center justify-center">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.5 15.5A8.5 8.5 0 018.5 3.5 8.5 8.5 0 1020.5 15.5z"/></svg>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.5 15.5A8.5 8.5 0 018.5 3.5 8.5 8.5 0 1020.5 15.5z"/></svg>
         </button>
       </div>
     </aside>
 
-    <!-- MIDDEN KOLOM (Telefoon Feed / Tablet Hoofdkolom / Laptop Center) -->
+    <!-- MIDDEN KOLOM -->
     <div class="flex flex-col min-h-screen min-w-0">
 
-      <!-- Minimalistische Top Header -->
+      <!-- Top Header -->
       <header id="top-header" class="sticky top-0 z-30 bg-[#000000]/95 backdrop-blur-md border-b border-[#263244] px-4 md:px-6 h-14 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="md:hidden w-7 h-7 rounded-full bg-[#263244] border border-[#FFFFFF]/30 flex items-center justify-center text-[#FFFFFF] font-bold text-xs">
@@ -188,13 +196,11 @@
         <div class="flex items-center gap-2">
           <span id="header-live-clock" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-[#263244] text-[#FFFFFF] tabular-nums">--:--</span>
 
-          <!-- Instellingen voor rustpauze, simulatietijd & leerdoelen -->
-          <button onclick="openSettingsModal()" title="Pas pauze aan, simuleer tijd of trek nieuwe leerdoelen" class="px-3 py-1.5 rounded-full bg-[#263244] text-[#FFFFFF] text-xs font-medium hover:opacity-90 transition flex items-center gap-1.5">
+          <button onclick="openSettingsModal()" title="Pas pauze aan, simuleer tijd, meldingen of leerdoelen" class="px-3 py-1.5 rounded-full bg-[#263244] text-[#FFFFFF] text-xs font-medium hover:opacity-90 transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
             <span class="md:hidden">Instellen</span>
           </button>
 
-          <!-- Wissel tussen Zwart (#000000) en Wit (#FFFFFF) achtergrond -->
           <button onclick="toggleContrastMode()" title="Wissel zwart/wit thema" class="md:hidden w-8 h-8 rounded-full bg-[#263244] text-[#FFFFFF] flex items-center justify-center hover:opacity-90 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
           </button>
@@ -205,9 +211,29 @@
       <main id="feed-container" class="flex-1 px-4 md:px-6 pt-5 pb-24 md:pb-10">
 
         <!-- =============================================================== -->
-        <!-- TAB 1: DAGAGENDA (Tijdgestuurde lessen + altijd zichtbare taken) -->
+        <!-- TAB 1: DAGAGENDA                                               -->
         <!-- =============================================================== -->
         <section id="view-agenda" class="tab-view fade-in space-y-4">
+
+          <!-- Actieve Coach-opdracht ("Nu ga je dit doen") -->
+          <div id="coach-now-card" class="rounded-[26px] bg-[#263244] text-[#FFFFFF] p-4 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-[#FFFFFF]/15">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#FFFFFF]/75 font-semibold">
+                <span>Jouw Assistent Zegt</span>
+                <span id="coach-alert-status-pill" class="px-2 py-0.5 rounded-full bg-[#000000] text-[#FFFFFF]">Live Coach</span>
+              </div>
+              <p id="coach-now-headline" class="text-sm md:text-base font-bold leading-snug">Nu ga je aan de slag met je eerstvolgende blok</p>
+              <p id="coach-now-detail" class="text-xs text-[#FFFFFF]/80 leading-relaxed"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="coach-now-start-btn" onclick="startCurrentCoachBlock()" class="px-3.5 py-2 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold hover:opacity-90 transition">
+                Start blok
+              </button>
+              <button onclick="triggerNowNudge(true)" class="px-3 py-2 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-semibold hover:opacity-90 transition">
+                Geef seintje
+              </button>
+            </div>
+          </div>
 
           <!-- Datum navigatie + 30 min focustimer -->
           <div class="px-1 flex flex-wrap items-center justify-between gap-2">
@@ -231,15 +257,11 @@
             </div>
           </div>
 
-          <!-- Tablet: één contentkolom; de focuskaart staat onder de agenda -->
           <div class="block space-y-4">
             <div class="space-y-3">
-              <!-- Eén groot afgerond kader over de dag -->
               <div id="agenda-frame" class="rounded-[34px] border-2 border-[#FFFFFF] bg-[#000000] overflow-hidden divide-y divide-[#263244]">
-                <!-- Dynamisch gevuld door renderAgenda() -->
               </div>
 
-              <!-- Onderste balk met toggle voor voorbije lessen & nieuwe leerdoelen -->
               <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-1 text-xs opacity-80">
                 <button id="toggle-past-btn" onclick="toggleShowPastLessons()" class="hidden underline font-medium hover:opacity-100">
                   Toon voorbije lessen
@@ -249,18 +271,15 @@
                 </button>
               </div>
             </div>
-
-
           </div>
 
         </section>
 
         <!-- =============================================================== -->
-        <!-- TAB 2: SCHOOLVERHAAL (1 vloeiend boek over tuinbouwketens)      -->
+        <!-- TAB 2: SCHOOLVERHAAL + WAT HEB JE GELEZEN / GELEERD?            -->
         <!-- =============================================================== -->
         <section id="view-school" class="tab-view hidden fade-in space-y-5">
 
-          <!-- Boekhoofdstuk Header -->
           <div class="border-b border-[#263244] pb-4 space-y-1.5">
             <div class="flex items-center justify-between text-xs opacity-70">
               <span id="chapter-label">Hoofdstuk 1 van 4 &bull; Tuinbouw &amp; Agribusiness</span>
@@ -271,13 +290,33 @@
             </h2>
           </div>
 
-          <!-- Op Tablet 2 boekkolommen (md:columns-2), op Telefoon & Laptop 1 rustige leeskolom -->
           <p id="school-ai-status" class="text-xs opacity-70" aria-live="polite">AI-verhaal wordt geladen zodra Gemini is gekoppeld.</p>
           <article id="book-content" class="book-prose font-serif text-[16px] md:columns-2 xl:columns-1 md:gap-8 opacity-95">
-            <!-- Gevuld door JavaScript -->
           </article>
 
-          <!-- Boek-voettekst met volgend verhaal -->
+          <!-- Interactieve check: Wat heb je gelezen & geleerd? -->
+          <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-5 md:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/80">Assistent Check &bull; Wat Heb Je Gelezen &amp; Geleerd?</p>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#000000]">Verplicht voor verdieping</span>
+            </div>
+            <ul id="school-questions-list" class="space-y-1.5 text-sm leading-relaxed list-disc list-inside text-[#FFFFFF]/95"></ul>
+
+            <textarea id="school-reflection-input" rows="4" placeholder="Schrijf in je eigen woorden: wat heb je gelezen over de keten en wat heb je geleerd dat je kunt toepassen?" class="w-full rounded-2xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 p-3 text-sm focus:outline-none focus:border-[#FFFFFF]"></textarea>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="saveReflection('school')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-bold text-xs hover:opacity-90 transition">
+                Antwoord opslaan
+              </button>
+              <button id="school-check-ai-btn" onclick="checkReflectionWithAI('school')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/25 font-bold text-xs hover:opacity-90 transition">
+                Laat AI mijn antwoord checken
+              </button>
+            </div>
+
+            <div id="school-ai-feedback" class="hidden rounded-2xl bg-[#000000] p-4 text-xs leading-relaxed space-y-1.5 border border-[#FFFFFF]/15"></div>
+            <div id="school-saved-list" class="space-y-2 pt-1"></div>
+          </div>
+
           <div class="pt-4 border-t border-[#263244]">
             <button id="next-story-button" onclick="nextStory()" class="w-full py-3.5 px-4 rounded-2xl bg-[#FFFFFF] text-[#000000] font-semibold text-sm hover:opacity-90 transition">
               Genereer nieuw AI-verhaal &rarr;
@@ -286,13 +325,12 @@
         </section>
 
         <!-- =============================================================== -->
-        <!-- TAB 3: SECTOR LEREN (Kort en prikkelend richting IB)            -->
+        <!-- TAB 3: SECTOR LEREN + GERichte IB-VRAGEN                       -->
         <!-- =============================================================== -->
-        <section id="view-sector" class="tab-view hidden fade-in">
-          <p id="sector-ai-status" class="text-xs opacity-70 mb-3" aria-live="polite">AI-sector wordt geladen zodra Gemini is gekoppeld.</p>
+        <section id="view-sector" class="tab-view hidden fade-in space-y-4">
+          <p id="sector-ai-status" class="text-xs opacity-70" aria-live="polite">AI-sector wordt geladen zodra Gemini is gekoppeld.</p>
           <div class="grid grid-cols-1 gap-4 items-start">
 
-            <!-- Compacte Hoofdkaart -->
             <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-6 space-y-4">
               <div class="flex items-center justify-between">
                 <span id="sector-counter" class="text-xs uppercase tracking-wider text-[#FFFFFF]/75">Sector 1 / 5 &bull; Investment Banking</span>
@@ -305,20 +343,14 @@
                 Kijk eens naar AI &amp; Datacenter Infrastructuur
               </h2>
 
-              <!-- Korte introductie -->
               <div class="pt-2 border-t border-[#FFFFFF]/15 space-y-1.5">
                 <p class="text-xs font-semibold uppercase tracking-wider text-[#FFFFFF]/75">Korte introductie</p>
-                <p id="sector-intro" class="text-sm text-[#FFFFFF] leading-relaxed">
-                  Artificial Intelligence draait achter de schermen op enorme datacenters, gespecialiseerde AI-chips, koelsystemen en hoogspanningsnetwerken. Terwijl softwarebedrijven strijden om gebruikers, bouwen infrastructuurspelers de fysieke ruggengraat die elk AI-model nodig heeft om te draaien.
-                </p>
+                <p id="sector-intro" class="text-sm text-[#FFFFFF] leading-relaxed"></p>
               </div>
 
-              <!-- Waarom jij je hierin moet verdiepen -->
               <div class="pt-3 border-t border-[#FFFFFF]/15 space-y-1.5">
                 <p class="text-xs font-semibold uppercase tracking-wider text-[#FFFFFF]/75">Waarom jij je hierin moet verdiepen</p>
-                <p id="sector-why" class="text-sm text-[#FFFFFF] leading-relaxed">
-                  Hier vloeit momenteel honderden miljarden aan institutioneel kapitaal naartoe. Als toekomstig investment banker leer je hier het cruciale verschil tussen bedrijven met een echte 'moat' (zoals chipmachines of datacenters met schaarse stroomaansluitingen) en tijdelijke software-hype zonder prijskracht.
-                </p>
+                <p id="sector-why" class="text-sm text-[#FFFFFF] leading-relaxed"></p>
               </div>
 
               <div class="pt-2">
@@ -328,16 +360,26 @@
               </div>
             </div>
 
-            <!-- Jouw 30-minuten observatie -->
-            <div class="rounded-[26px] border border-[#263244] p-5 space-y-3">
-              <div class="flex items-center justify-between">
-                <p class="text-sm font-bold">Jouw 30-minuten observatie</p>
-                <span class="text-[11px] opacity-65">Lokaal opgeslagen</span>
+            <!-- Gerichte vragen bij Sector Leren -->
+            <div class="rounded-[28px] border border-[#263244] p-5 md:p-6 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-sm font-bold">Gerichte vragen: Wat heb je geleerd over deze sector?</p>
+                <span class="text-[11px] opacity-65">Opgeslagen</span>
               </div>
-              <textarea id="sector-note-input" rows="4" placeholder="Welk bedrijf in deze sector viel je op en waarom vertrouw je hun verdienmodel wel of niet?" class="w-full rounded-2xl bg-[#263244]/40 border border-[#263244] p-3 text-sm focus:outline-none focus:border-[#FFFFFF]"></textarea>
-              <button onclick="saveToWatchlist()" class="w-full py-2.5 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-semibold text-xs hover:opacity-90 transition">
-                Observatie opslaan
-              </button>
+              <ul id="sector-questions-list" class="space-y-1.5 text-xs md:text-sm opacity-90 list-disc list-inside"></ul>
+
+              <textarea id="sector-note-input" rows="4" placeholder="Beantwoord de vragen: wat is hier de moat of het grootste risico, en wat heb je geleerd?" class="w-full rounded-2xl bg-[#263244]/40 border border-[#263244] p-3 text-sm focus:outline-none focus:border-[#FFFFFF]"></textarea>
+
+              <div class="flex flex-wrap gap-2">
+                <button onclick="saveToWatchlist()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-semibold text-xs hover:opacity-90 transition">
+                  Observatie opslaan
+                </button>
+                <button id="sector-check-ai-btn" onclick="checkReflectionWithAI('sector')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#263244] text-[#FFFFFF] font-semibold text-xs hover:opacity-90 transition">
+                  Laat AI mijn analyse checken
+                </button>
+              </div>
+
+              <div id="sector-ai-feedback" class="hidden rounded-2xl bg-[#263244] text-[#FFFFFF] p-4 text-xs leading-relaxed space-y-1.5"></div>
               <div id="watchlist-items" class="space-y-2 pt-1"></div>
             </div>
 
@@ -345,11 +387,9 @@
         </section>
 
         <!-- =============================================================== -->
-        <!-- TAB 4: TRADE NEWS (Nasdaq Focus — 15 dec 2026)                  -->
+        <!-- TAB 4: TRADE NEWS                                              -->
         <!-- =============================================================== -->
         <section id="view-news" class="tab-view hidden fade-in space-y-4">
-
-          <!-- Marktstatus Banner -->
           <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-5 space-y-2.5">
             <div class="flex items-center justify-between text-xs text-[#FFFFFF]/75">
               <span>Nasdaq Briefing &bull; Di 15 dec 2026</span>
@@ -361,7 +401,6 @@
             </p>
           </div>
 
-          <!-- Op Tablet 2-koloms grid voor nieuws & rem -->
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-3">
             <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
               <div class="flex items-center justify-between text-[11px] opacity-70">
@@ -396,7 +435,6 @@
               </p>
             </article>
 
-            <!-- Pre-Trade Discipline Checklist -->
             <div class="rounded-[24px] bg-[#263244] text-[#FFFFFF] p-5 space-y-3">
               <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/80">Pre-Trade Discipline Rem</p>
               <label class="flex items-start gap-3 text-xs cursor-pointer">
@@ -413,18 +451,13 @@
               </label>
             </div>
           </div>
-
         </section>
 
       </main>
     </div>
 
-    <!-- =============================================================== -->
-    <!-- LAPTOP RECHTER KOLOM (>= 1200px): LIVE COMMAND CENTER PANELEN    -->
-    <!-- =============================================================== -->
+    <!-- LAPTOP RECHTER KOLOM -->
     <aside id="laptop-right-rail" class="hidden xl:flex flex-col gap-4 sticky top-0 h-screen overflow-y-auto no-scrollbar border-l border-[#263244] p-5 bg-inherit">
-
-      <!-- Kaart 1: Directe Leerdoel-preview van vandaag -->
       <div class="rounded-[26px] bg-[#263244] text-[#FFFFFF] p-5 space-y-2.5">
         <div class="flex items-center justify-between text-[11px] opacity-75">
           <span class="uppercase tracking-wider font-semibold">Vandaag Leren</span>
@@ -437,7 +470,6 @@
         </button>
       </div>
 
-      <!-- Kaart 2: Korte Sector-trigger van vandaag -->
       <div class="rounded-[26px] border border-[#263244] p-5 space-y-2">
         <div class="flex items-center justify-between text-[11px] opacity-70">
           <span class="uppercase tracking-wider font-semibold">IB Sector</span>
@@ -447,7 +479,6 @@
         <p id="rail-sector-intro" class="text-xs opacity-80 leading-relaxed line-clamp-3"></p>
       </div>
 
-      <!-- Kaart 3: Compacte Nasdaq Pulse -->
       <div class="rounded-[26px] bg-[#263244] text-[#FFFFFF] p-5 space-y-2">
         <div class="flex items-center justify-between text-[11px] opacity-75">
           <span class="uppercase tracking-wider font-semibold">Nasdaq Pulse</span>
@@ -461,26 +492,22 @@
           Bekijk volledige briefing &rarr;
         </button>
       </div>
-
     </aside>
 
-    <!-- TELEFOON VASTE ONDERSTE NAVIGATIEBALK (< 768px) -->
+    <!-- TELEFOON ONDERSTE NAVIGATIEBALK -->
     <nav id="bottom-nav" class="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#000000]/95 backdrop-blur-md border-t border-[#263244] px-2 h-16 flex items-center justify-around">
       <button id="nav-agenda" onclick="switchTab('agenda')" class="flex flex-col items-center justify-center gap-1 py-1 px-3 text-[#FFFFFF] transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         <span class="text-[11px]">Dagagenda</span>
       </button>
-
       <button id="nav-school" onclick="switchTab('school')" class="flex flex-col items-center justify-center gap-1 py-1 px-3 text-[#FFFFFF] transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         <span class="text-[11px]">Schoolverhaal</span>
       </button>
-
       <button id="nav-sector" onclick="switchTab('sector')" class="flex flex-col items-center justify-center gap-1 py-1 px-3 text-[#FFFFFF] transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
         <span class="text-[11px]">Sector Leren</span>
       </button>
-
       <button id="nav-news" onclick="switchTab('news')" class="flex flex-col items-center justify-center gap-1 py-1 px-3 text-[#FFFFFF] transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         <span class="text-[11px]">Trade News</span>
@@ -489,9 +516,7 @@
 
   </div>
 
-  <!-- =============================================================== -->
-  <!-- MODAL 1: LEERKAART (Kernuitleg + Start-trigger + Oefenvraag)    -->
-  <!-- =============================================================== -->
+  <!-- MODAL 1: LEERKAART -->
   <div id="goal-modal" class="fixed inset-0 z-50 hidden bg-[#000000]/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#263244] text-[#FFFFFF] border border-[#FFFFFF]/20 p-6 space-y-4 fade-in max-h-[88vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
@@ -532,13 +557,11 @@
     </div>
   </div>
 
-  <!-- =============================================================== -->
-  <!-- MODAL 2: INSTELLEN (Pauzeduur, Simuleer Tijd & Samenvatting)    -->
-  <!-- =============================================================== -->
+  <!-- MODAL 2: INSTELLEN (+ MELDINGEN & NTFY TELEFOON-APPJE) -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-[#000000]/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl bg-[#263244] text-[#FFFFFF] border border-[#FFFFFF]/20 p-6 space-y-4 fade-in">
+    <div class="w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl bg-[#263244] text-[#FFFFFF] border border-[#FFFFFF]/20 p-6 space-y-4 fade-in max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Dagplanning, Tijd &amp; Samenvattingen</h3>
+        <h3 class="text-base font-bold">Dagplanning, Meldingen &amp; Samenvattingen</h3>
         <button onclick="closeSettingsModal()" class="text-xl px-2 opacity-75 hover:opacity-100">&times;</button>
       </div>
 
@@ -567,7 +590,26 @@
           <button type="button" onclick="resetSimulatedTime()" class="text-[11px] underline opacity-80 hover:opacity-100">Gebruik live klok</button>
         </div>
         <input id="input-sim-time" type="time" class="w-full rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 px-3 py-2 text-sm" />
-        <p class="text-[11px] opacity-70">Laat leeg voor je echte apparaatklok, of kies een tijdstip om te zien hoe voorbije lessen verdwijnen.</p>
+      </div>
+
+      <div class="pt-1 border-t border-[#FFFFFF]/15 space-y-2">
+        <label class="block text-xs font-semibold">Meldingen ("Nu ga je dit doen")</label>
+        <label class="flex items-center gap-2.5 text-xs cursor-pointer">
+          <input id="input-sound-enabled" type="checkbox" class="w-4 h-4 accent-[#FFFFFF]" />
+          <span>Hoorbaar seintje bij nieuw blok</span>
+        </label>
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="requestBrowserNotifications()" class="py-2 px-3 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-semibold border border-[#FFFFFF]/20">
+            Zet browsermeldingen aan
+          </button>
+          <span id="notif-permission-label" class="text-[11px] opacity-75">Status: onbekend</span>
+        </div>
+      </div>
+
+      <div class="pt-1 border-t border-[#FFFFFF]/15 space-y-1.5">
+        <label class="block text-xs font-semibold">Appje op telefoon via ntfy.sh (optioneel)</label>
+        <input id="input-ntfy-topic" type="text" placeholder="Bijv. raven12-assistent-2026" class="w-full rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 px-3 py-2 text-sm" />
+        <p class="text-[11px] opacity-70">Installeer de gratis ntfy-app op je telefoon en abonneer op exact deze naam om pushmeldingen te krijgen.</p>
       </div>
 
       <div class="flex gap-2.5 pt-1">
@@ -582,9 +624,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. VOLLEDIGE ROOSTERDATA (15 DEC 2026 T/M 22 JAN 2027)
-    // =========================================================================
     const SCHEDULE_DAYS = [
       {
         iso: '2026-12-15',
@@ -606,13 +645,7 @@
           { title: 'Interne logistiek en Kwaliteitsbeheer: WC', sub: 'Peter van Schie', start: '13:00', end: '14:30' }
         ]
       },
-      {
-        iso: '2026-12-17',
-        label: 'Donderdag 17 december',
-        weekday: 4,
-        holiday: false,
-        lessons: [] // Vrije schooldag -> Werk 06:00-17:00 + Voetbal 19:00-23:00
-      },
+      { iso: '2026-12-17', label: 'Donderdag 17 december', weekday: 4, holiday: false, lessons: [] },
       {
         iso: '2026-12-18',
         label: 'Vrijdag 18 december',
@@ -628,8 +661,6 @@
       },
       { iso: '2026-12-19', label: 'Zaterdag 19 december', weekday: 6, holiday: false, lessons: [] },
       { iso: '2026-12-20', label: 'Zondag 20 december', weekday: 0, holiday: false, lessons: [] },
-
-      // Kerstvakantie (21 dec 2026 t/m 3 jan 2027)
       { iso: '2026-12-21', label: 'Maandag 21 december', weekday: 1, holiday: true, lessons: [] },
       { iso: '2026-12-22', label: 'Dinsdag 22 december', weekday: 2, holiday: true, lessons: [] },
       { iso: '2026-12-23', label: 'Woensdag 23 december', weekday: 3, holiday: true, lessons: [] },
@@ -644,8 +675,6 @@
       { iso: '2027-01-01', label: 'Vrijdag 1 januari', weekday: 5, holiday: true, lessons: [] },
       { iso: '2027-01-02', label: 'Zaterdag 2 januari', weekday: 6, holiday: true, lessons: [] },
       { iso: '2027-01-03', label: 'Zondag 3 januari', weekday: 0, holiday: true, lessons: [] },
-
-      // Januari 2027
       { iso: '2027-01-04', label: 'Maandag 4 januari', weekday: 1, holiday: false, lessons: [] },
       {
         iso: '2027-01-05',
@@ -759,173 +788,36 @@
       }
     ];
 
-    // =========================================================================
-    // 2. LEERDOELENBANK UIT JOUW 3 EIGEN SAMENVATTINGEN
-    // =========================================================================
     const STUDY_GOALS_BANK = [
-      // --- VAK 1: AGROLOGISTIEK & INTERNE LOGISTIEK ---
       {
         id: 'log-1',
         subject: 'Agrologistiek',
         title: 'Klantorder-ontkoppelpunt (KOOP) & Push vs. Pull',
         trigger: 'Begin met mindmap van de keten voor en na het KOOP',
-        summary: 'Het KOOP (hoofdvoorraadpunt) geeft aan hoe ver een klantorder stroomopwaarts doordringt in de keten. Vóór het KOOP stuur je op verwachting (forecast, push) met focus op efficiëntie; ná het KOOP stuurt de klantorder het proces (pull) met focus op snelheid en flexibiliteit. Bij groenten en planten ligt het KOOP vaak ver stroomafwaarts omdat de teelttijd langer is dan de gewenste levertijd.',
+        summary: 'Het KOOP (hoofdvoorraadpunt) geeft aan hoe ver een klantorder stroomopwaarts doordringt in de keten. Vóór het KOOP stuur je op verwachting (forecast, push) met focus op efficiëntie; ná het KOOP stuurt de klantorder het proces (pull) met focus op snelheid en flexibiliteit.',
         question: 'Wat is het verschil in aansturing vóór en ná het KOOP, en waarom kan het KOOP bij verse groenten niet helemaal vooraan bij het zaaien liggen?',
-        answer: 'Vóór het KOOP werk je op forecast (efficiëntie); ná het KOOP op klantorder (responsiviteit). Bij verse groenten is de teelttijd veel langer dan de levertijd die de klant accepteert, dus moet je al telen voordat de order binnenkomt.'
+        answer: 'Vóór het KOOP werk je op forecast (efficiëntie); ná het KOOP op klantorder (responsiviteit). Bij verse groenten is de teelttijd langer dan de gewenste levertijd.'
       },
-      {
-        id: 'log-2',
-        subject: 'Agrologistiek',
-        title: 'De PQRST-sleutel voor lay-outplanning (Muther)',
-        trigger: 'Begin met samenvatting van de 5 letters en hun betekenis',
-        summary: 'Voordat je een magazijn of verwerkingsruimte intekent (SLP), leg je eerst vijf basisgegevens vast: P (Product: fysieke kenmerken), Q (Quantity: volume/aantallen), R (Route: procesvolgorde en vloerbelasting), S (Support: ondersteuning zoals heftrucks, stroom en stellingen) en T (Time: tijdstippen van verplaatsingen en toekomstige groei).',
-        question: 'Waar staan de 5 letters van de PQRST-sleutel voor en in welke twee methoden (SLP en SHA) vormt dit de start?',
-        answer: 'Product, Quantity, Route, Support en Time. Dit vormt de basis voor Systematic Layout Planning (SLP) en Systematic Handling Analysis (SHA).'
-      },
-      {
-        id: 'log-3',
-        subject: 'Agrologistiek',
-        title: 'Economische Bestelhoeveelheid (EOQ / Formule van Camp)',
-        trigger: 'Begin met oefenvraag doorrekenen op kladpapier',
-        summary: 'Met de EOQ bereken je de optimale bestelgrootte Q waarbij de totale bestelkosten en voorraadkosten (de drie R’s: Rente, Ruimte, Risico) precies in evenwicht en samen het laagst zijn: Q = √((2 × D × Co) / Cs). Hierbij is D de jaarvraag, Co de kosten per bestelling en Cs de voorraadkosten per eenheid per jaar. De gemiddelde voorraad is Q / 2.',
-        question: 'Een bloemenexporteur gebruikt 12.000 dozen per jaar (D), bestelkosten (Co) zijn € 8 en voorraadkosten (Cs) € 0,30 per doos per jaar. Wat is de EOQ en wat is de gemiddelde voorraad?',
-        answer: 'EOQ = √((2 × 12.000 × 8) / 0,30) = √640.000 = 800 dozen per bestelling (15 bestellingen per jaar). De gemiddelde voorraad is Q / 2 = 400 dozen.'
-      },
-      {
-        id: 'log-4',
-        subject: 'Agrologistiek',
-        title: 'De Inkoopmatrix van Kraljic',
-        trigger: 'Begin met mindmap van de 4 kwadranten tekenen',
-        summary: 'Kraljic deelt inkoopproducten in op twee assen: strategische kwetsbaarheid (winstimpact) en complexiteit van de inkoopmarkt (toeleveringsrisico). Dit levert vier categorieën op: 1) Normale producten (laag/laag), 2) Opbrengstverhogende producten (hoge impact, laag risico), 3) Knelpuntproducten (lage impact, hoog risico) en 4) Strategische producten (hoog/hoog).',
-        question: 'In welk kwadrant van Kraljic vallen producten met een lage winstimpact maar een zeer hoog toeleveringsrisico (bijv. een uniek onderdeel met één leverancier)?',
-        answer: 'Knelpuntproducten (hoge complexiteit van de inkoopmarkt, lage strategische kwetsbaarheid/winstimpact).'
-      },
-      {
-        id: 'log-5',
-        subject: 'Agrologistiek',
-        title: 'Orderverzameling in de boomkwekerij: Sort-and-pick & Batching',
-        trigger: 'Begin met samenvatting van de ontwerpkeuzes',
-        summary: 'Omdat natuurlijke producten zoals bomen en planten weinig uniform zijn, kiest een boomkwekerij meestal voor sort-and-pick (eerst op kwaliteit sorteren, dan verzamelen) in plaats van pick-and-sort (dat een grote retourstroom geeft). Orders vrijgeven op vaste tijden (discreet) geeft rust en maakt levergaranties mogelijk, terwijl batch order picking loont bij veel kleine, diverse orders.',
-        question: 'Waarom past een boomkwekerij meestal sort-and-pick toe in plaats van pick-and-sort?',
-        answer: 'Omdat levende planten niet uniform zijn; als je eerst verzamelt en pas achteraf sorteert (pick-and-sort), ontstaat er een grote en kostbare retourstroom terug de tuin in.'
-      },
-      {
-        id: 'log-6',
-        subject: 'Agrologistiek',
-        title: 'MRP-I, MRP-II en de zeven juistheidsfactoren',
-        trigger: 'Begin met oefenvraag over het verschil tussen MRP-I en MRP-II',
-        summary: 'MRP-I (Material Requirements Planning) berekent op basis van de brutobehoefte (MPS), productstructuur en voorraadstanden wanneer materiaalorders vrijgegeven moeten worden (rekening houdend met levertijd en veiligheidsvoorraad). MRP-II voegt daar de beschikbare capaciteit van mensen en machines aan toe. Samen met DRP, TMS en WMS vormt dit ERP.',
-        question: 'Welke essentiële factor voegt MRP-II toe ten opzichte van MRP-I?',
-        answer: 'Capaciteitsplanning van mensen en productiemiddelen/machines (MRP-I kijkt alleen naar materialen).'
-      },
-
-      // --- VAK 2: BODEM, WATER & BEMESTING ---
       {
         id: 'bwb-1',
         subject: 'Bodem, water & bemesting',
         title: 'Basisbegrippen: pH, EC, CEC en Veldcapaciteit (pF-curve)',
         trigger: 'Begin met samenvatting van de getallen en pF-waarden',
-        summary: 'pH (-log[H₃O⁺]) bepaalt de opneembaarheid van nutriënten en het bodemleven. EC (mS/cm) meet de totale concentratie opgeloste zouten. CEC (meq/100g) is het vermogen van negatief geladen klei- en humusdeeltjes om kationen (Ca²⁺, Mg²⁺, K⁺, NH₄⁺) te binden. Op de pF-curve ligt verzadiging bij pF ≈ 0, veldcapaciteit (optimale balans water/lucht) bij pF ≈ 2,0 (-10 kPa) en verwelkingspunt bij pF ≈ 4,2 (-1500 kPa).',
-        question: 'Wat gebeurt er met de wateropname door de plant als de EC in het substraat te hoog oploopt, en welke zuigspanning hoort bij veldcapaciteit?',
-        answer: 'Een hoge EC verlaagt de waterpotentiaal van het substraat, waardoor osmose de wateropname tegenwerkt (zoutschade). Veldcapaciteit ligt bij pF ≈ 2,0 (ca. -10 kPa).'
+        summary: 'pH bepaalt de opneembaarheid van nutriënten en het bodemleven. EC (mS/cm) meet de totale concentratie opgeloste zouten. CEC (meq/100g) is het vermogen van negatief geladen klei- en humusdeeltjes om kationen te binden. Veldcapaciteit ligt rond pF ≈ 2,0.',
+        question: 'Wat gebeurt er met de wateropname door de plant als de EC in het substraat te hoog oploopt?',
+        answer: 'Een hoge EC verlaagt de waterpotentiaal van het substraat, waardoor osmose de wateropname tegenwerkt.'
       },
-      {
-        id: 'bwb-2',
-        subject: 'Bodem, water & bemesting',
-        title: 'Mineralisatie, Humificatie & Stikstof-immobilisatie (C:N)',
-        trigger: 'Begin met mindmap van de stikstofprocessen',
-        summary: 'Bij mineralisatie breken micro-organismen organische stof af tot opneembare mineralen (NH₄⁺, NO₃⁻, H₂PO₄⁻). Bij humificatie ontstaat stabiele humus. Voeg je materiaal met een hoge C:N-verhouding toe (zoals verse houtvezel, schors of stro), dan verbruiken micro-organismen tijdelijk al het beschikbare stikstof uit de bodem: dit heet immobilisatie.',
-        question: 'Waarom treedt er stikstofgebrek op bij de plant wanneer je verse houtvezel of ongecomposteerde schors door potgrond mengt?',
-        answer: 'Door stikstofimmobilisatie: vers houtachtig materiaal heeft een hoge C:N-verhouding, waardoor bacteriën en schimmels stikstof uit de wortelzone vastleggen om het materiaal af te breken.'
-      },
-      {
-        id: 'bwb-3',
-        subject: 'Bodem, water & bemesting',
-        title: 'Substraten & Gemakkelijk Beschikbaar Water (GBW)',
-        trigger: 'Begin met oefenvraag over steenwol, perliet en kokos',
-        summary: 'Steenwol (basalt gesmolten bij 1600 °C) heeft 95% poriën, een hoog GBW van ca. 40%-v en geen CEC/buffer — ideaal voor nauwkeurige sturing van water en EC, maar lost op bij pH < 5. Kokosgruis (GBW 32%-v) heeft wél CEC en moet gewassen worden vanwege K⁺ en Na⁺. Perliet (GBW 9%-v) wordt vooral gebruikt voor extra luchtigheid (30–70% lucht).',
-        question: 'Waarom moet kokosgruis gewassen worden voor gebruik en wat gebeurt er met steenwol als de pH onder de 5,0 zakt?',
-        answer: 'Kokosgruis bevat van nature veel kalium (K⁺) en schadelijk natrium (Na⁺) aan zijn CEC-complex en moet daarom gewassen/gebufferd worden. Steenwol lost op wanneer de pH onder 5,0 daalt.'
-      },
-      {
-        id: 'bwb-4',
-        subject: 'Bodem, water & bemesting',
-        title: 'Mobiliteit van voedingselementen & Antagonisme (K-Ca-Mg)',
-        trigger: 'Begin met mindmap: oud blad vs. jong blad',
-        summary: 'Mobiele elementen (N, P, K, Mg) worden in de plant herverdeeld; gebrek zie je dus eerst aan oud blad. Immobiele elementen (Ca, Fe) blijven vastzitten; gebrek zie je eerst aan jong blad en groeipunten. Calcium (Ca) lift passief mee met de verdampingsstroom: bij te hoge luchtvochtigheid (weinig verdamping) of te veel kalium (kali-antagonisme) ontstaat neusrot of bladrandverbranding.',
-        question: 'Een tomatenteler ziet neusrot aan de vruchten, terwijl er voldoende calcium in de mestbak zit. Wat zijn twee waarschijnlijke oorzaken?',
-        answer: '1) Te weinig verdamping (hoge RV) waardoor Ca niet naar de weinig verdampende vruchten wordt getransporteerd, of 2) Kali-antagonisme (te veel K⁺ remt de opname van Ca²⁺).'
-      },
-      {
-        id: 'bwb-5',
-        subject: 'Bodem, water & bemesting',
-        title: 'Waterpotentiaal (Ψ), Xyleem vs. Floeëem & Huidmondjes',
-        trigger: 'Begin met samenvatting van watertransport en stomata',
-        summary: 'Water stroomt altijd van hoge (minder negatieve) naar lage (meer negatieve) waterpotentiaal: bodem (-0,1 MPa) → wortel (-0,5) → xyleem (-1,0) → blad (-2,0) → droge lucht (-100 MPa). Xyleem (dode vaten met lignine) vervoert water en mineralen omhoog via transpiratietrek en worteldruk; floeëem (levende zeefvaten) vervoert suikers van source naar sink. Huidmondjes openen doordat K⁺ de sluitcellen in wordt gepompt, waardoor water via osmose instroomt en de turgor stijgt.',
-        question: 'Hoe zorgen sluitcellen ervoor dat een huidmondje opengaat als er licht op het blad valt?',
-        answer: 'K⁺-ionen worden actief de sluitcellen in gepompt, waardoor de osmotische waarde stijgt, water via osmose de cellen instroomt en de sluitcellen door hogere turgor kromtrekken.'
-      },
-      {
-        id: 'bwb-6',
-        subject: 'Bodem, water & bemesting',
-        title: 'Uitgangswater, Omgekeerde Osmose & Brijnregelgeving',
-        trigger: 'Begin met oefenvraag over gietwater en brijn',
-        summary: 'Goed gietwater heeft een laag natriumgehalte (< 0,5 mmol/l voor grondteelt; soms < 0,2 mmol/l). Regenwater is de primaire bron (500 m³/ha opslag verplicht bij > 2500 m²; dekt 60–70% van de vraag). Omgekeerde osmose (RO) maakt van brak/zout water schoon gietwater met ca. 50% rendement (2 m³ in = 1 m³ gietwater + 1 m³ brijn). Directe lozing van brijn in de bodem is verboden.',
-        question: 'Wat is het gemiddelde rendement van een omgekeerde osmose-installatie in de tuinbouw en waarom mag het restproduct (brijn) niet zomaar in de bodem geloosd worden?',
-        answer: 'Het rendement is ca. 50% (uit 2 m³ water ontstaat 1 m³ schoon gietwater en 1 m³ brijn). Brijn heeft een extreem hoge zoutconcentratie en directe lozing is verboden vanwege het standstill-beginsel (Kaderrichtlijn Water).'
-      },
-
-      // --- VAK 3: PLANT (CELBIOLOGIE, MENDEL & VEREDELING) ---
       {
         id: 'plt-1',
         subject: 'Plant',
         title: 'Plantencel, Organellen & Eiwitsynthese (Transcriptie/Translatie)',
         trigger: 'Begin met mindmap van de cel en DNA-aflezing',
-        summary: 'Een plantencel onderscheidt zich van een dierlijke cel door een cellulose celwand, chloroplasten (fotosynthese) en een centrale vacuole (turgor). Bij eiwitsynthese maakt RNA-polymerase in de celkern eerst een enkelstrengs m-RNA kopie van een gen (transcriptie). Buiten de kern leest het ribosoom het m-RNA per codon (3 basen) af en koppelt t-RNA de bijbehorende aminozuren tot een eiwit (translatie).',
-        question: 'Waar in de plantencel vinden transcriptie en translatie plaats, en welke rol speelt t-RNA bij translatie?',
-        answer: 'Transcriptie vindt plaats in de celkern (DNA → m-RNA); translatie vindt plaats bij de ribosomen in het cytoplasma. t-RNA herkent elk m-RNA-codon met zijn anticodon en brengt het juiste aminozuur aan.'
-      },
-      {
-        id: 'plt-2',
-        subject: 'Plant',
-        title: 'Mitose vs. Meiose & Ploïdiegraad',
-        trigger: 'Begin met samenvatting van de verschillen tussen mitose en meiose',
-        summary: 'Mitose (gewone celdeling) levert in 1 delingsronde 2 diploïde (2n) dochtercellen die genetisch 100% identiek zijn aan de moedercel (nodig voor groei en stekken/klonen). Meiose (reductiedeling) levert in 2 rondes 4 haploïde (n) geslachtscellen die genetisch verschillen door crossing-over in profase I en willekeurige verdeling.',
-        question: 'Noem drie verschillen tussen mitose en meiose (aantal cellen, ploïdiegraad en genetische gelijkheid).',
-        answer: 'Mitose geeft 2 diploïde (2n), genetisch identieke cellen. Meiose geeft 4 haploïde (n), genetisch verschillende geslachtscellen.'
-      },
-      {
-        id: 'plt-3',
-        subject: 'Plant',
-        title: 'De Wetten van Mendel & Kruisingsschema’s (Punnett)',
-        trigger: 'Begin met oefenvraag kruisingsschema maken',
-        summary: '1e Wet (Uniformiteitswet): AA × aa geeft 100% Aa in de F1. 2e Wet (Splitsingswet): Aa × Aa geeft in de F2 genotype 1 AA : 2 Aa : 1 aa (bij volledige dominantie fenotype 3 : 1). 3e Wet (Onafhankelijkheidswet): bij dihybride kruisingen AaBb × AaBb op verschillende chromosomen ontstaat bij volledige dominantie fenotype 9 : 3 : 3 : 1.',
-        question: 'Je kruist twee heterozygote tomatenplanten (Aa × Aa) waarbij rood (A) volledig dominant is over geel (a). Hoeveel procent van de F2-nakomelingen is heterozygoot en welke kleur hebben zij?',
-        answer: '50% van de nakomelingen heeft genotype Aa (heterozygoot) en is rood (samen met de 25% AA is 75% rood en 25% aa geel).'
-      },
-      {
-        id: 'plt-4',
-        subject: 'Plant',
-        title: 'Monocotylen vs. Dicotylen & Dubbele Bevruchting',
-        trigger: 'Begin met mindmap van de 5 verschillen (tulp vs. roos)',
-        summary: 'Monocotylen (zoals tulp en maïs) hebben 1 zaadlob, parallelnervige bladeren, verspreide vaatbundels in de stengel, bloemdelen in drievouden en bijwortels. Dicotylen (zoals roos en tomaat) hebben 2 zaadlobben, netnervig blad, vaatbundels in een ring, bloemdelen in vier- of vijfvouden en een hoofdwortel. Bij dubbele bevruchting ontstaat een diploïde zygote (2n) én triploïd endosperm (3n, reservevoedsel).',
-        question: 'Is een tulp een monocotyl of een dicotyl, en hoe herken je dat direct aan het blad en de bloem?',
-        answer: 'Een tulp is een monocotyl (eenzaadlobbige): hij heeft parallelnervige bladeren en bloemdelen in drievouden (6 bloemdekbladen, 6 meeldraden).'
-      },
-      {
-        id: 'plt-5',
-        subject: 'Plant',
-        title: 'F1-Hybriden, Heterosis & Vegetatieve Vermeerdering',
-        trigger: 'Begin met oefenvraag over F1-hybriden en weefselkweek',
-        summary: 'F1-hybriden ontstaan door het kruisen van twee homozygote inteeltlijnen en benutten het heterosis-effect (hybridekracht: hogere opbrengst en extreme uniformiteit). Omdat F2-zaden weer uitsplitsen zijn ze niet zaadvast. Bij vegetatieve vermeerdering (stekken, enten, weefselkweek/meristeemcultuur) maak je genetisch identieke klonen zonder geslachtelijke voortplanting.',
-        question: 'Waarom kan een teler beter geen zaad oogsten van een F1-hybride ras om het jaar erop opnieuw uit te zaaien?',
-        answer: 'Omdat een F1-hybride heterozygoot is; volgens de 2e wet van Mendel splitsen de nakomelingen (F2) weer uit in allerlei verschillende eigenschappen en verdwijnt de uniformiteit en hybridekracht.'
+        summary: 'Een plantencel heeft een cellulose celwand, chloroplasten en een vacuole. Transcriptie (DNA naar m-RNA) vindt plaats in de celkern; translatie (m-RNA naar eiwit via t-RNA) bij de ribosomen.',
+        question: 'Waar vinden transcriptie en translatie plaats?',
+        answer: 'Transcriptie in de celkern, translatie bij de ribosomen.'
       }
     ];
 
-    // =========================================================================
-    // 3. SCHOOLVERHAAL (4 UITGEBREIDE BOEKHOOFDSTUKKEN)
-    // =========================================================================
     const SCHOOL_STORIES = [
       {
         shortName: 'De Tulp',
@@ -934,133 +826,64 @@
         takeaways: [
           'Zand / lichte zavel (pH 6,5–7,2): voorkomt Fusarium-rot en houdt calcium/fosfaat opneembaar.',
           'Winterkou (vernalisatie): zet zetmeel in de bol om in suikers voor steelstrekking.',
-          'Broeierij op water: hoge RV remt verdamping en Ca-transport, wat "kiepers" veroorzaakt.',
-          'Koelcel (2–5 °C) na oogst: remt ademhaling zodat suikers behouden blijven voor de vaas.'
+          'Broeierij op water: hoge RV remt verdamping en Ca-transport, wat "kiepers" veroorzaakt.'
+        ],
+        questions: [
+          'Wat heb je gelezen over de bodem, pH en het broeiproces van de tulp?',
+          'Wat heb je geleerd dat je direct kunt koppelen aan teeltsturing of ketenuitval?'
         ],
         paragraphs: [
-          'Het verhaal van een snijtulp begint al lang voordat er in de kas ook maar één groen puntje boven het water uitsteekt. In oktober en november, wanneer de Nederlandse akkers afkoelen, worden de tulpenbollen geplant. Telers kiezen hierbij bewust voor goed doorlatende zand- of lichte zavelgrond met een zuurgraad (pH) tussen 6,5 en 7,2. Dat is geen toeval: zand en lichte zavel voeren overtollig herfst- en winterwater razendsnel af en verkruimelen bij het rooien, waardoor de bollen schoon en zonder beschadigingen uit de grond komen. Zou je een tulp op zware, natte klei zetten, dan krijgen de wortels zuurstofgebrek en slaat de gevreesde bodemschimmel Fusarium oxysporum ("zuur") direct toe.',
-          'Ook die pH-waarde van 6,5 tot 7,2 is cruciaal voor de chemie rond de wortel. Bij deze zuurgraad zijn voedingsstoffen zoals calcium en fosfaat optimaal opneembaar voor de plant, wat later zorgt voor stevige celwanden en een harde steel. Zakt de pH onder de 6,0, dan stijgt de ziektedruk en groeien de wortels slecht; loopt de pH boven de 7,5 op, dan raken spoorelementen zoals ijzer en mangaan geblokkeerd en kleurt het blad geel. Terwijl de bol zo in de juiste grond rust, doet de winter zijn werk: de maandenlange winterkou (vernalisatie) zet het opgeslagen zetmeel in de bol langzaam om in suikers, de brandstof die straks nodig is om de bloemsteel omhoog te duwen.',
-          'Na het rooien in de zomer, het pellen en een nauwkeurige temperatuurbehandeling in de cel verhuist de bol in de winter naar de broeierij. Steeds vaker gebeurt dat niet meer in kisten met potgrond, maar op bakken met stromend water (hydrocultuur) bij 16 tot 18 graden. Op water groeien de wortels schoon en razendsnel, terwijl de teler via de EC-waarde (rond 1,5 tot 2,0 mS/cm) en extra calcium exact kan sturen op steelstevigheid. Hier ligt echter ook een valkuil: loopt de luchtvochtigheid in de kas te hoog op, dan verdampt het gewas te weinig water. Omdat calcium met de waterstroom mee omhoog wordt getrokken, ontstaat er dan calciumgebrek in de top van de steel. Het gevolg zijn "kiepers" — tulpen waarvan de steel vlak onder de knop dubbelknikt — of "vuur", een aantasting door de Botrytis-schimmel op vochtig blad.',
-          'Zodra de bloemknop net kleur begint te bekennen, wordt de tulp "rauw" geoogst, vaak nog met de bol eraan vast. Omdat een tulp na het oogsten nog centimeters doorgroeit, levert die bol extra voedingsreserves op voor een langere steel en een langer vaasleven. Direct na de oogst gaan de bossen de koelcel in bij 2 tot 5 graden. Die lage temperatuur remt de ademhaling van de plant sterk af, zodat de suikers in de steel bewaard blijven voor bij de consument op de vaas. Bij hogere temperaturen zou de tulp zijn reserves onderweg al verbranden en te vroeg opengaan.',
-          'De laatste schakel van de keten speelt zich af bij Royal FloraHolland. Nadat optische camera’s elke bos op exact dezelfde steellengte en rijpheid hebben gesorteerd, worden de partijen via de veilingklok of directe bemiddeling verhandeld. Binnen 24 tot 48 uur staan de tulpen, strak gekoeld en op water of droog in dozen, in Europese supermarkten en bloemenwinkels — het eindpunt van een keten waarin elke graad, druppel water en korrel zand de marge bepaalt.'
-        ]
-      },
-      {
-        shortName: 'De Trostomaat',
-        title: 'De Trostomaat — Precisiewerk op steenwol',
-        readTime: 'Leestijd: 4 min',
-        takeaways: [
-          'Steenwol (95% poriën, GBW 40%, geen CEC): volledige sturing op water en EC zonder bodemziekten.',
-          'pH 5,5–5,8: voorkomt ijzer-/fosfaatneerslag (>6,5) én oplossen van de steenwolmat (<5,0).',
-          'EC 3,0–4,0 mS/cm: verlaagt waterpotentiaal voor smaakconcentratie; lage EC geeft scheuren.',
-          'VPD & Ca-transport: stilvallende verdamping geeft neusrot aan de vruchtpunten.'
-        ],
-        paragraphs: [
-          'Wie een moderne tomatenkas binnenloopt, ziet nergens meer zwarte aarde. De planten staan in smalle matten van steenwol op hangende teeltgoten, hoog boven de kasgrond. Steenwol bestaat voor 5 procent uit gesponnen basaltvezels en voor maar liefst 95 procent uit poriën, met een gemakkelijk beschikbaar watergehalte (GBW) van ongeveer 40 procent. Omdat steenwol volledig inert is en geen kationenuitwisselingscapaciteit (CEC) heeft, buffert de mat zelf niets: elke druppel water en elke milligram voeding die de druppelaar afgeeft is direct meetbaar en stuurbaar. In de volle grond zou een teler veel meer last hebben van bodemgebonden ziekten zoals aaltjes en kurkwortel, en zou de bodem zelf voeding vasthouden of naleveren.',
-          'In het wortelmilieu houdt de teler de zuurgraad strak rond een pH van 5,5 tot 5,8. Dat is bewust zuurder dan in de akkerbouw: zou de pH in de mat oplopen boven de 6,5, dan slaan fosfaat en ijzer direct neer met calcium en ontstaan er gele koppen door ijzergebrek. Tegelijkertijd mag de pH nooit onder de 5,0 zakken, want onder die grens lossen de basaltvezels van de steenwol langzaam op en zakt de mat in elkaar.',
-          'De echte sturing van groei en smaak gebeurt via de zoutconcentratie (EC) van het gietwater. Op zonnige dagen krijgt elke plant tientallen keren per dag een kleine slok water. Door de EC op te voeren naar 3,0 tot 4,0 mS/cm verlaagt de teler de waterpotentiaal in de mat. De wortels moeten dan harder werken om water op te nemen, waardoor de plant minder overtollig vocht de vruchten in pompt en de suikers geconcentreerd blijven. Geeft een teler bij donker weer juist te veel water met een lage EC, dan stroomt water door osmose te snel de vrucht in, wordt de smaak waterig en scheurt de schil open.',
-          'Ondertussen bewaakt de klimaatcomputer het dampdruktekort (VPD) en de verdamping. Calcium (Ca²⁺) is een immobiel element dat alleen via de waterstroom in het xyleem naar de plantendelen reist. Wanneer het in de kas te vochtig is of de verdamping stilvalt, bereikt te weinig calcium de jongste vruchtpunten. Het resultaat is neusrot: zwarte, ingezonken plekken aan de onderkant van de tomaat doordat celwanden zonder calciumpectinaat bezwijken. Met gerichte verdamping overdag en een korte druppelbeurt in de nacht voor worteldruk houdt de teler die calciumstroom op gang.',
-          'Aan het einde van de keten worden de rijpe trossen geoogst, teruggekoeld en via telersverenigingen gebundeld. Dankzij die schaalgrootte leveren Nederlandse tomatentelers jaarrond op basis van vaste weekprogramma’s direct aan Europese supermarktketens, zonder afhankelijk te zijn van grillige dagprijzen.'
-        ]
-      },
-      {
-        shortName: 'De Boomkwekerij',
-        title: 'De Boomkwekerij — Van klei-humuscomplex tot orderpicking',
-        readTime: 'Leestijd: 4 min',
-        takeaways: [
-          'Kleileem met hoge CEC (15–30 meq/100g): voorkomt uitspoeling van K+, Ca2+ en Mg2+.',
-          'Potgrond met gecomposteerde bark + 10–25% perliet: luchtig bij eb/vloed zonder N-immobilisatie.',
-          'Sort-and-pick logistiek: eerst sorteren voorkomt dure retourstromen van levend product.',
-          'Discreet vrijgeven + batch picking: borgt "vóór 17:00 besteld, morgen geleverd".'
-        ],
-        paragraphs: [
-          'In de boomkwekerij draait alles om wortelkwaliteit en logistieke precisie. Bij laanbomen en heesters in de volle grond kiezen kwekers graag voor goed doorlatende kleileem- of zavelgronden met voldoende organische stof. Dankzij het negatief geladen klei-humuscomplex hebben deze bodems een hoge CEC (15 tot 30 meq/100g of hoger): positief geladen voedingsionen zoals kalium, calcium en magnesium worden als een magneet vastgehouden en gedurende het hele groeiseizoen geleidelijk aan de haarwortels afgegeven. Op schraal, grof zand zonder organische stof (CEC 1 tot 5) zouden diezelfde voedingsstoffen bij de eerste stevige regenbui direct uitspoelen naar het grondwater.',
-          'Worden sierheesters in potten op containervelden geteeld, dan gebruikt de kweker een luchtig potgrondmengsel van hoogveen, gecomposteerde boomschors (bark) en 10 tot 25 procent grof perliet. Bij eb- en vloedbewatering op het containerveld is die grove structuur onmisbaar: het water moet razendsnel van onderaf in de pot opstijgen en daarna weer weglopen zodat er voldoende zuurstof in de macroporiën achterblijft. Zou je een te fijn mengsel of verse, ongecomposteerde schors gebruiken, dan verzuipen de wortels door zuurstofgebrek en leggen bacteriën bovendien alle beschikbare stikstof vast (stikstofimmobilisatie).',
-          'Zodra een tuincentrum of hovenier een order plaatst, begint de logistieke uitdaging uit jouw college Agrologistiek. Omdat een kwekerij vaak uit duizenden verschillende soorten en potmaten bestaat en levende planten nooit 100 procent identiek zijn, kiezen vrijwel alle kwekerijen voor sort-and-pick: eerst worden planten op kwaliteit en hoogte gesorteerd in uniforme partijen, en pas daarna worden de orders verzameld. Bij pick-and-sort (eerst verzamelen en pas in de loods keuren) zou een veel te grote en dure retourstroom terug naar het veld ontstaan.',
-          'Om rust op het terrein te houden geeft de kwekerij orders discreet vrij op vaste momenten — vaak gekoppeld aan de koffiepauzes — zodat een levergarantie zoals "vóór 17:00 uur besteld, morgen geleverd" haalbaar blijft. Hardlopers staan dicht bij de verwerkingsloods en kleinere orders worden via batch order picking tegelijk verzameld, waarna alles op Deense karren de vrachtwagen in rolt richting heel Europa.'
-        ]
-      },
-      {
-        shortName: 'De Phalaenopsis',
-        title: 'De Phalaenopsis — Luchtige bark, CAM-ritme en weefselkweek',
-        readTime: 'Leestijd: 4 min',
-        takeaways: [
-          'Epifyt op grove Franse bark + kokoschips (GBW ~3%): voorkomt wortelrot door zuurstofgebrek.',
-          'CAM-fotosynthese: huidmondjes openen ’s nachts voor CO2-opname, overdag gesloten.',
-          'Weefselkweek (meristeemcultuur): levert miljoenen ziektevrije, identieke klonen.',
-          'Koudebehandeling: triggert bloemtak-aanleg na een jaar warme opkweek.'
-        ],
-        paragraphs: [
-          'Wie een Phalaenopsis-orchidee in gewone potgrond zet, doodt de plant binnen enkele weken. Van nature groeit deze orchidee namelijk als epifyt hoog in de takken van tropische bomen, met zijn wortels blootgesteld aan warme, vochtige lucht. Daarom gebruikt de kweker geen fijne aarde, maar grove Franse boomschors (Pinus pinaster bark) gemengd met kokoschips. Dat grove substraat houdt nauwelijks vrij water vast (GBW rond 3 procent), maar biedt een extreem hoog luchtgehalte. De dikke luchtwortels, omhuld door een sponsachtige laag (velamen), nemen tijdens een korte gietbeurt razendsnel water en voeding op en moeten daarna direct weer kunnen ademen. In fijne, natte potgrond zouden de wortels door zuurstofgebrek onmiddellijk wegrotten.',
-          'Ook in zijn ademhaling werkt de Phalaenopsis totaal anders dan een tulp of tomaat. Omdat hij in de boomtoppen zuinig met water moet omgaan, gebruikt hij CAM-fotosynthese: overdag, wanneer het warm en licht is, houdt de plant zijn huidmondjes potdicht zodat er nauwelijks water verdampt. Pas ’s nachts, als het afkoelt, opent de orchidee zijn huidmondjes om CO₂ op te nemen en op te slaan als appelzuur, dat overdag met zonlicht wordt omgezet in suikers. Voor de kweker betekent dit dat de klimaatcomputer ’s nachts voldoende CO₂ en luchtbeweging moet geven in plaats van overdag.',
-          'De keten begint echter niet met zaad, maar in een steriel laboratorium. Omdat zaailingen genetisch te veel van elkaar verschillen, worden Phalaenopsis-rassen vegetatief vermeerderd via weefselkweek (meristeemcultuur). Kleine stukjes groeipunt worden op een steriele voedingsbodem met plantenhormonen (auxinen en cytokininen) opgekweekt tot miljoenen genetisch identieke, ziektevrije klonen. Na een opkweekfase van ruim een jaar in warme kassen en een gerichte koudebehandeling van enkele weken om de bloemtakken aan te leggen, staan de planten bloeiklaar op de veilingklok.'
+          'Het verhaal van een snijtulp begint al lang voordat er in de kas ook maar één groen puntje boven het water uitsteekt. In oktober en november, wanneer de Nederlandse akkers afkoelen, worden de tulpenbollen geplant. Telers kiezen hierbij bewust voor goed doorlatende zand- of lichte zavelgrond met een zuurgraad (pH) tussen 6,5 en 7,2.',
+          'Bij deze zuurgraad zijn voedingsstoffen zoals calcium en fosfaat goed opneembaar en blijft het risico op bodemschimmels zoals Fusarium beheersbaar. Terwijl de bol rust, zorgt de koudeperiode (vernalisatie) ervoor dat zetmeel wordt omgezet in suikers voor de latere strekking.',
+          'In de broeierij op water of substraat stuur je met EC en klimaat op een stevige steel. Te weinig verdamping bij hoge luchtvochtigheid vertraagt het calciumtransport naar de kop, wat tot zwakkere stelen ("kiepers") kan leiden. Na de oogst houdt koeling (2–5 °C) de ademhaling laag tot de veiling en de klant.'
         ]
       }
     ];
 
-    // =========================================================================
-    // 4. SECTOR LEREN (5 SECTOREN VOOR INVESTMENT BANKING VERDIEPING)
-    // =========================================================================
     const SECTORS = [
       {
         headline: 'Kijk eens naar AI & Datacenter Infrastructuur',
-        intro: 'Artificial Intelligence draait achter de schermen op enorme datacenters, gespecialiseerde AI-chips, vloeistofkoeling en hoogspanningsnetwerken. Terwijl softwarebedrijven strijden om gebruikers, bouwen infrastructuurspelers de fysieke ruggengraat die elk AI-model nodig heeft om te draaien.',
-        why: 'Hier vloeit momenteel honderden miljarden aan institutioneel kapitaal naartoe. Als toekomstig investment banker leer je hier het cruciale verschil tussen bedrijven met een echte "moat" (zoals chipmachines of datacenters met schaarse stroomaansluitingen) en tijdelijke software-hype zonder prijskracht.'
-      },
-      {
-        headline: 'Kijk eens naar Halfgeleiders & Chipmachines',
-        intro: 'Halfgeleiders vormen het brein achter smartphones, datacenters, defensie en elektrische auto’s. De waardeketen loopt van chipontwerpers (fabless) naar machinebouwers voor lithografie en wafer-inspectie tot de daadwerkelijke chipfabrieken (foundries).',
-        why: 'Deze sector kent de hoogste toetredingsdrempels ter wereld: één enkele geavanceerde chipmachine kost honderden miljoenen en slechts een handvol bedrijven beheerst de technologie. Door deze keten te ontleden leer je hoe monopolistische marges, R&D-investeringen en kapitaalintensiteit werken.'
-      },
-      {
-        headline: 'Kijk eens naar Agro-Tech & Precisielandbouw',
-        intro: 'Agro-Tech combineert oogstrobots, slimme kassensensoren, autonomie, veredelingsdata en biologische gewasbescherming om met minder water, energie en arbeid een hogere opbrengst per vierkante meter te halen.',
-        why: 'Dit is jouw geheime wapen richting finance: omdat jij vanuit Tuinbouw & Agribusiness al snapt hoe kostprijs, arbeidsuren en teelttechniek op een bedrijf werken, zie jij veel sneller dan een standaard analist welke technologie telers écht rendement oplevert.'
-      },
-      {
-        headline: 'Kijk eens naar Energietransitie & Netcongestie',
-        intro: 'Nu steeds meer industrie, vervoer en datacenters elektrificeren, lopen stroomnetten vast. Bedrijven die hoogspanningskabels, transformatoren, industriële batterijopslag en slim netbeheer bouwen, vormen de flessenhals van de economie.',
-        why: 'In investment banking zijn "bottleneck-bedrijven" goud waard: als een klant niet verder kan zonder jouw transformator of stroomaansluiting, heb je volle orderboeken voor jaren en sterke prijsmacht. Ideaal om te leren hoe orderportefeuilles (backlog) en kasstromen worden gewaardeerd.'
-      },
-      {
-        headline: 'Kijk eens naar Maritieme Logistiek & Scheepsbouw',
-        intro: 'Meer dan 80% van de wereldhandel reist over zee via containerschepen, tankers en gespecialiseerde offshore-vaartuigen, ondersteund door scheepswerven en havenautomatisering.',
-        why: 'Scheepvaart is het schoolvoorbeeld van een cyclische kapitaalsector: in krappe markten exploderen de winsten, maar wie op de piek te veel schulden aangaat voor nieuwe schepen komt bij dalende vrachttarieven in de problemen. Hier leer je balanssterkte en kapitaalallocatie beoordelen.'
+        intro: 'Artificial Intelligence draait achter de schermen op enorme datacenters, gespecialiseerde AI-chips, vloeistofkoeling en hoogspanningsnetwerken.',
+        why: 'Hier vloeit veel institutioneel kapitaal naartoe. Als toekomstig investment banker zie je hier het verschil tussen echte schaarste/moats en tijdelijke hype.',
+        questions: [
+          'Wat heb je gelezen over de waardeketen van deze sector en waar zit de sterkste moat?',
+          'Wat heb je geleerd over kapitaalintensiteit, marges of risico’s in deze sector?'
+        ]
       }
     ];
 
-    // Gemini loopt via een beveiligde Cloudflare Worker. Zet hier na deployment de Worker-URL.
-    // Plaats NOOIT de Gemini API-sleutel in deze HTML.
     const GEMINI_WORKER_URL = 'https://assistent.raven12schrama.workers.dev';
 
-    // =========================================================================
-    // 5. STATE & OPSLAG
-    // =========================================================================
     let state = {
       activeTab: 'agenda',
       lightMode: false,
-      dayIndex: 0, // Start op dinsdag 15 december 2026
+      dayIndex: 0,
       breakMins: 45,
       subjectFilter: 'ALL',
       activeGoalIds: ['log-1', 'bwb-1'],
-      doneTasksByDay: {}, // { '2026-12-15': { 'goal-0': true, ... } }
+      doneTasksByDay: {},
       storyIndex: 0,
       sectorIndex: 0,
       watchlist: [],
+      schoolReflections: [],
       tradeChecks: [false, false, false],
-      simulatedTime: '', // Leeg = echte systeemtijd van het apparaat
+      simulatedTime: '',
       showPastLessons: false,
+      soundEnabled: true,
+      ntfyTopic: '',
+      lastNotifiedKey: '',
       aiStoryLoaded: false,
       aiSectorLoaded: false,
       aiStory: null,
       aiSector: null
     };
 
-    let currentlyOpenedGoalId = null;
+    let activeModalTaskKey = null;
+    let currentCoachBlock = null;
 
     function loadState() {
       try {
-        const saved = localStorage.getItem('zen_assistant_v4');
+        const saved = localStorage.getItem('zen_assistant_v5');
         if (saved) state = { ...state, ...JSON.parse(saved) };
       } catch (e) {
         console.error(e);
@@ -1069,22 +892,93 @@
 
     function saveState() {
       try {
-        localStorage.setItem('zen_assistant_v4', JSON.stringify(state));
+        localStorage.setItem('zen_assistant_v5', JSON.stringify(state));
       } catch (e) {
         console.error(e);
       }
     }
 
-    // =========================================================================
-    // 6. NAVIGATIE, KLOK & RESPONSIVE DEVICE INDICATOR
-    // =========================================================================
-    const TAB_ORDER = ['agenda', 'school', 'sector', 'news'];
-    const TAB_TITLES = {
-      agenda: 'Dagagenda',
-      school: 'Schoolverhaal',
-      sector: 'Sector Leren',
-      news: 'Trade News'
-    };
+    function playChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(740, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch {}
+    }
+
+    async function sendPhoneNudge(title, message) {
+      const topic = (state.ntfyTopic || '').trim();
+      if (!topic || !GEMINI_WORKER_URL) return;
+      try {
+        await fetch(GEMINI_WORKER_URL.replace(/\/$/, '') + '/notify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, title, message })
+        });
+      } catch (e) {
+        console.warn('ntfy melding mislukt:', e);
+      }
+    }
+
+    function showCoachAlert(title, sub, actionLabel, onActionFn, forcePhone = false) {
+      currentCoachBlock = { onActionFn };
+      document.getElementById('coach-alert-title').textContent = title;
+      document.getElementById('coach-alert-sub').textContent = sub;
+      document.getElementById('coach-alert-action').textContent = actionLabel || 'Start nu';
+      document.getElementById('coach-alert-banner').classList.remove('hidden');
+      playChime();
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body: sub });
+        } catch {}
+      }
+      if (forcePhone || state.ntfyTopic) {
+        sendPhoneNudge(title, sub);
+      }
+    }
+
+    function dismissCoachAlert() {
+      document.getElementById('coach-alert-banner').classList.add('hidden');
+    }
+
+    function actOnCoachAlert() {
+      const fn = currentCoachBlock?.onActionFn;
+      dismissCoachAlert();
+      if (typeof fn === 'function') fn();
+    }
+
+    function requestBrowserNotifications() {
+      if (!('Notification' in window)) {
+        showToast('Browser ondersteunt geen notificaties');
+        return;
+      }
+      Notification.requestPermission().then(() => {
+        updateNotifPermissionLabel();
+        showToast('Notificatiestatus bijgewerkt');
+      });
+    }
+
+    function updateNotifPermissionLabel() {
+      const el = document.getElementById('notif-permission-label');
+      if (!el) return;
+      if (!('Notification' in window)) {
+        el.textContent = 'Status: niet ondersteund';
+      } else {
+        el.textContent = `Status: ${Notification.permission}`;
+      }
+    }
 
     function getEffectiveNow() {
       const realNow = new Date();
@@ -1092,7 +986,6 @@
       const mm = String(realNow.getMonth() + 1).padStart(2, '0');
       const dd = String(realNow.getDate()).padStart(2, '0');
       const todayIso = `${yyyy}-${mm}-${dd}`;
-
       let currentMins = realNow.getHours() * 60 + realNow.getMinutes();
       let isSimulated = false;
 
@@ -1100,36 +993,24 @@
         currentMins = toMins(state.simulatedTime);
         isSimulated = true;
       }
-
-      return {
-        todayIso,
-        currentMins,
-        hhmm: toHHMM(currentMins),
-        isSimulated
-      };
+      return { todayIso, currentMins, hhmm: toHHMM(currentMins), isSimulated };
     }
 
     function updateClocksAndDeviceLabel() {
       const nowInfo = getEffectiveNow();
       const headerClock = document.getElementById('header-live-clock');
       const sidebarClock = document.getElementById('sidebar-clock');
-      const simBadge = document.getElementById('sidebar-sim-badge');
-
       if (headerClock) headerClock.textContent = nowInfo.hhmm;
       if (sidebarClock) sidebarClock.textContent = nowInfo.hhmm;
-      if (simBadge) {
-        if (nowInfo.isSimulated) simBadge.classList.remove('hidden');
-        else simBadge.classList.add('hidden');
-      }
-
-      const devLabel = document.getElementById('device-mode-label');
-      if (devLabel) {
-        const w = window.innerWidth;
-        if (w >= 1200) devLabel.textContent = 'Laptop • 3-koloms';
-        else if (w >= 768) devLabel.textContent = 'Tablet • 2-koloms';
-        else devLabel.textContent = 'Telefoon • 1-kolom';
-      }
     }
+
+    const TAB_ORDER = ['agenda', 'school', 'sector', 'news'];
+    const TAB_TITLES = {
+      agenda: 'Dagagenda',
+      school: 'Schoolverhaal',
+      sector: 'Sector Leren',
+      news: 'Trade News'
+    };
 
     function switchTab(tabName) {
       if (!TAB_ORDER.includes(tabName)) tabName = 'agenda';
@@ -1150,56 +1031,22 @@
       document.getElementById('header-page-title').textContent = TAB_TITLES[tabName];
 
       TAB_ORDER.forEach(t => {
-        // Mobiele bottom nav
         const btn = document.getElementById(`nav-${t}`);
         if (btn) {
-          if (t === tabName) {
-            btn.style.opacity = '1';
-            btn.classList.add('font-semibold');
-          } else {
-            btn.style.opacity = '0.45';
-            btn.classList.remove('font-semibold');
-          }
+          btn.style.opacity = t === tabName ? '1' : '0.45';
+          btn.classList.toggle('font-semibold', t === tabName);
         }
-
-        // Tablet & Laptop zijbalk nav
         const sideBtn = document.getElementById(`side-nav-${t}`);
         if (sideBtn) {
-          if (t === tabName) {
-            sideBtn.classList.add('bg-[#263244]', 'text-[#FFFFFF]', 'font-semibold');
-          } else {
-            sideBtn.classList.remove('bg-[#263244]', 'text-[#FFFFFF]', 'font-semibold');
-          }
+          sideBtn.classList.toggle('bg-[#263244]', t === tabName);
+          sideBtn.classList.toggle('text-[#FFFFFF]', t === tabName);
+          sideBtn.classList.toggle('font-semibold', t === tabName);
         }
       });
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Touch swipe voor Telefoon & Tablet
-    let touchStartX = 0;
-    let touchStartY = 0;
-    const feedEl = document.getElementById('feed-container');
-
-    feedEl.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-      touchStartY = e.changedTouches[0].screenY;
-    }, { passive: true });
-
-    feedEl.addEventListener('touchend', (e) => {
-      if (window.innerWidth >= 1024) return; // Op laptop geen swipe nodig
-      const dx = e.changedTouches[0].screenX - touchStartX;
-      const dy = e.changedTouches[0].screenY - touchStartY;
-      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        const idx = TAB_ORDER.indexOf(state.activeTab);
-        if (dx < 0 && idx < TAB_ORDER.length - 1) switchTab(TAB_ORDER[idx + 1]);
-        else if (dx > 0 && idx > 0) switchTab(TAB_ORDER[idx - 1]);
-      }
-    }, { passive: true });
-
-    // =========================================================================
-    // 7. DAGAGENDA ENGINE + DESKTOP FOCUS PANEEL
-    // =========================================================================
     function toMins(hhmm) {
       const [h, m] = hhmm.split(':').map(Number);
       return h * 60 + m;
@@ -1228,21 +1075,14 @@
       const pool = state.subjectFilter === 'ALL'
         ? STUDY_GOALS_BANK
         : STUDY_GOALS_BANK.filter(g => g.subject === state.subjectFilter);
-
       const candidates = pool.filter(g => !state.activeGoalIds.includes(g.id));
       const source = candidates.length >= 2 ? candidates : pool;
       const shuffled = [...source].sort(() => Math.random() - 0.5);
-
       state.activeGoalIds = [shuffled[0].id, (shuffled[1] || shuffled[0]).id];
-      const dayIso = SCHEDULE_DAYS[state.dayIndex].iso;
-      if (state.doneTasksByDay[dayIso]) {
-        delete state.doneTasksByDay[dayIso]['goal-0'];
-        delete state.doneTasksByDay[dayIso]['goal-1'];
-      }
       saveState();
       renderAgenda();
       updateSidePanels();
-      showToast('2 nieuwe leerdoelen klaargezet!');
+      showToast('Nieuwe leerdoelen klaargezet!');
     }
 
     function toggleShowPastLessons() {
@@ -1251,23 +1091,205 @@
       renderAgenda();
     }
 
+    function buildDayBlocks(day) {
+      const isWeekend = day.weekday === 0 || day.weekday === 6;
+      const isFootballDay = day.weekday === 2 || day.weekday === 4;
+      const hasLessons = day.lessons && day.lessons.length > 0;
+      const isWorkDay = !isWeekend && !hasLessons;
+
+      if (isWeekend) return [];
+
+      const blocks = [];
+      let lastActivityEndMins = 12 * 60;
+
+      if (hasLessons) {
+        day.lessons.forEach(les => {
+          lastActivityEndMins = Math.max(lastActivityEndMins, toMins(les.end));
+          blocks.push({
+            kind: 'lesson',
+            title: les.title,
+            sub: les.sub,
+            startMins: toMins(les.start),
+            endMins: toMins(les.end),
+            start: les.start,
+            end: les.end
+          });
+        });
+      } else if (isWorkDay) {
+        lastActivityEndMins = 17 * 60;
+        blocks.push({
+          kind: 'work',
+          title: 'Werk',
+          sub: day.holiday ? 'Kerstvakantie • Vaste werkdag' : 'Vrije schooldag • Vaste werkdag',
+          startMins: 360,
+          endMins: 1020,
+          start: '06:00',
+          end: '17:00'
+        });
+      }
+
+      const breakMins = parseInt(state.breakMins, 10) || 45;
+      const g1 = getGoalById(state.activeGoalIds[0]);
+      const g2 = getGoalById(state.activeGoalIds[1]);
+      const currentStory = state.aiStory || SCHOOL_STORIES[state.storyIndex % SCHOOL_STORIES.length];
+      const currentSector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
+
+      let studyTasks = [
+        { key: 'goal-0', title: `Leerdoel 1 — ${g1.title}`, trigger: `${g1.subject} • ${g1.trigger}`, actionType: 'goal', goalId: g1.id },
+        { key: 'goal-1', title: `Leerdoel 2 — ${g2.title}`, trigger: `${g2.subject} • ${g2.trigger}`, actionType: 'goal', goalId: g2.id },
+        { key: 'keten', title: `Keten leren — ${currentStory.title.split('—')[0].trim()}`, trigger: 'Lees hoofdstuk + beantwoord vragen (30 min)', actionType: 'tab', targetTab: 'school' },
+        { key: 'sector', title: `Sector leren — ${currentSector.headline.replace('Kijk eens naar ', '')}`, trigger: 'Verdiep je + beantwoord vragen (30 min)', actionType: 'tab', targetTab: 'sector' }
+      ];
+
+      let actualBreak = breakMins;
+      let cursor = lastActivityEndMins;
+
+      if (isFootballDay) {
+        const footballStart = 19 * 60;
+        const availableMins = footballStart - lastActivityEndMins;
+        if (availableMins < actualBreak + studyTasks.length * 30) {
+          actualBreak = Math.min(actualBreak, 30);
+          const maxTasksBeforeFootball = Math.max(1, Math.floor((availableMins - actualBreak) / 30));
+          studyTasks = studyTasks.slice(0, maxTasksBeforeFootball);
+        }
+      }
+
+      blocks.push({
+        kind: 'break',
+        title: `Rust (${actualBreak} min)`,
+        sub: 'Pauze, eten & opladen',
+        startMins: cursor,
+        endMins: cursor + actualBreak,
+        start: toHHMM(cursor),
+        end: toHHMM(cursor + actualBreak)
+      });
+      cursor += actualBreak;
+
+      studyTasks.forEach(task => {
+        blocks.push({
+          kind: 'study',
+          key: task.key,
+          title: task.title,
+          sub: task.trigger,
+          startMins: cursor,
+          endMins: cursor + 30,
+          start: toHHMM(cursor),
+          end: toHHMM(cursor + 30),
+          actionType: task.actionType,
+          goalId: task.goalId,
+          targetTab: task.targetTab
+        });
+        cursor += 30;
+      });
+
+      if (isFootballDay) {
+        blocks.push({
+          kind: 'football',
+          title: 'Voetbal',
+          sub: 'Vaste trainings- / wedstrijdavond',
+          startMins: 19 * 60,
+          endMins: 23 * 60,
+          start: '19:00',
+          end: '23:00'
+        });
+      }
+
+      return blocks;
+    }
+
+    function updateCoachForDay(day, blocks, nowInfo) {
+      const headlineEl = document.getElementById('coach-now-headline');
+      const detailEl = document.getElementById('coach-now-detail');
+      const startBtn = document.getElementById('coach-now-start-btn');
+      if (!headlineEl || !detailEl) return;
+
+      const activeBlock = blocks.find(b => nowInfo.currentMins >= b.startMins && nowInfo.currentMins < b.endMins);
+      const nextBlock = blocks.find(b => nowInfo.currentMins < b.startMins);
+      const target = activeBlock || nextBlock || blocks[0];
+
+      if (!target) {
+        headlineEl.textContent = 'Vandaag geen verplichte blokken — pak zelf een 30-minuten sprint.';
+        detailEl.textContent = 'Ga naar Schoolverhaal of Sector Leren en beantwoord 2 vragen uit je hoofd.';
+        return;
+      }
+
+      const prefix = activeBlock ? 'NU GA JE DOEN:' : 'VOLGEND BLOK:';
+      headlineEl.textContent = `${prefix} ${target.title} (${target.start}–${target.end})`;
+      detailEl.textContent = target.sub;
+
+      if (startBtn) {
+        startBtn.onclick = () => {
+          if (target.actionType === 'goal') openGoalModal(target.goalId, target.key);
+          else if (target.actionType === 'tab') switchTab(target.targetTab);
+          else {
+            resetTimer();
+            toggleTimer();
+            showToast('30-minutentimer gestart!');
+          }
+        };
+      }
+
+      const alertKey = `${day.iso}-${target.start}-${target.title}`;
+      if (activeBlock && state.lastNotifiedKey !== alertKey) {
+        state.lastNotifiedKey = alertKey;
+        saveState();
+        showCoachAlert(
+          `Nu ga je doen: ${target.title}`,
+          `${target.start}–${target.end} • ${target.sub}`,
+          target.actionType ? 'Open blok' : 'Start timer',
+          startBtn?.onclick,
+          false
+        );
+      }
+    }
+
+    function triggerNowNudge(forcePhone = false) {
+      const day = SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0];
+      const nowInfo = getEffectiveNow();
+      const blocks = buildDayBlocks(day);
+      const activeBlock = blocks.find(b => nowInfo.currentMins >= b.startMins && nowInfo.currentMins < b.endMins);
+      const nextBlock = blocks.find(b => nowInfo.currentMins < b.startMins);
+      const target = activeBlock || nextBlock || blocks[0];
+
+      if (!target) {
+        showCoachAlert('Actie-seintje', 'Pak nu 30 minuten voor een schoolverhaal of sectoranalyse en schrijf op wat je geleerd hebt.', 'Open Schoolverhaal', () => switchTab('school'), forcePhone);
+        return;
+      }
+
+      showCoachAlert(
+        `Nu ga je dit doen: ${target.title}`,
+        `Tijdslot ${target.start}–${target.end} • ${target.sub}`,
+        target.actionType ? 'Start nu' : 'Start 30m timer',
+        () => {
+          if (target.actionType === 'goal') openGoalModal(target.goalId, target.key);
+          else if (target.actionType === 'tab') switchTab(target.targetTab);
+          else { resetTimer(); toggleTimer(); }
+        },
+        forcePhone
+      );
+      if (forcePhone && state.ntfyTopic) {
+        showToast('Seintje verstuurd naar je telefoon!');
+      }
+    }
+
+    function startCurrentCoachBlock() {
+      document.getElementById('coach-now-start-btn')?.click();
+    }
+
     function renderAgenda() {
       const day = SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0];
       const nowInfo = getEffectiveNow();
       const isToday = day.iso === nowInfo.todayIso;
       const isPastDay = day.iso < nowInfo.todayIso;
-
       const isWeekend = day.weekday === 0 || day.weekday === 6;
-      const isFootballDay = day.weekday === 2 || day.weekday === 4; // Di & Do
+      const isFootballDay = day.weekday === 2 || day.weekday === 4;
       const hasLessons = day.lessons && day.lessons.length > 0;
-      const isWorkDay = !isWeekend && !hasLessons;
 
-      // Update navigatieknoppen & dagkop
       document.getElementById('prev-day-btn').disabled = state.dayIndex === 0;
       document.getElementById('next-day-btn').disabled = state.dayIndex === SCHEDULE_DAYS.length - 1;
       document.getElementById('current-date-label').textContent = day.label;
 
-      let badgeParts = [];
+      const badgeParts = [];
       if (isToday) badgeParts.push('Vandaag');
       if (day.holiday) badgeParts.push('Kerstvakantie');
       if (isWeekend) badgeParts.push('Weekend • Vrij');
@@ -1279,209 +1301,73 @@
       const frame = document.getElementById('agenda-frame');
       const togglePastBtn = document.getElementById('toggle-past-btn');
 
-      // ZATERDAG & ZONDAG: Rustige melding dat er niks gepland staat
       if (isWeekend) {
         togglePastBtn.classList.add('hidden');
-        frame.innerHTML = `
-          <div class="p-10 text-center space-y-2.5">
-            <p class="text-lg font-bold">${day.holiday ? 'Kerstvakantie — Weekend' : 'Weekend — Vrije dag'}</p>
-            <p class="text-sm opacity-75 leading-relaxed">
-              Vandaag staat er helemaal niks gepland. Laad op en geniet van je vrije dag.
-            </p>
-          </div>
-        `;
+        frame.innerHTML = `<div class="p-10 text-center space-y-2.5"><p class="text-lg font-bold">${day.holiday ? 'Kerstvakantie — Weekend' : 'Weekend — Vrije dag'}</p><p class="text-sm opacity-75">Vandaag staat er niks vast gepland.</p></div>`;
+        updateCoachForDay(day, [], nowInfo);
         updateSidePanels();
         return;
       }
 
-      let rowsHTML = '';
-      let lastActivityEndMins = 12 * 60;
+      const blocks = buildDayBlocks(day);
+      updateCoachForDay(day, blocks, nowInfo);
+
+      const dayDoneMap = state.doneTasksByDay[day.iso] || {};
       let hiddenScheduleCount = 0;
+      let rowsHTML = '';
 
-      // Helper om te bepalen of een les/werk/voetbalblok al geweest is
-      function getScheduleBlockStatus(startStr, endStr) {
-        const sMins = toMins(startStr);
-        const eMins = toMins(endStr);
-        if (isPastDay) return 'past';
-        if (isToday) {
-          if (nowInfo.currentMins >= eMins) return 'past';
-          if (nowInfo.currentMins >= sMins && nowInfo.currentMins < eMins) return 'active';
+      blocks.forEach(block => {
+        const isPastTime = block.kind !== 'study' && (isPastDay || (isToday && nowInfo.currentMins >= block.endMins));
+        const isActiveTime = isToday && nowInfo.currentMins >= block.startMins && nowInfo.currentMins < block.endMins;
+
+        if (isPastTime && !state.showPastLessons) {
+          hiddenScheduleCount++;
+          return;
         }
-        return 'upcoming';
-      }
 
-      // 1. VASTE DAGBLOKKEN (Lessen OF Werk 06:00 - 17:00)
-      if (hasLessons) {
-        day.lessons.forEach(les => {
-          lastActivityEndMins = Math.max(lastActivityEndMins, toMins(les.end));
-          const status = getScheduleBlockStatus(les.start, les.end);
-          if (status === 'past' && !state.showPastLessons) {
-            hiddenScheduleCount++;
-            return;
-          }
+        if (block.kind === 'study') {
+          const isDone = Boolean(dayDoneMap[block.key]);
+          const clickHandler = block.actionType === 'goal'
+            ? `openGoalModal('${block.goalId}', '${block.key}')`
+            : `switchTab('${block.targetTab}')`;
+
           rowsHTML += `
-            <div class="p-5 flex items-start justify-between gap-4 ${status === 'past' ? 'opacity-45' : ''}">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <p class="text-base font-bold leading-snug">${escapeHTML(les.title)}</p>
-                  ${status === 'active' ? '<span class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-[#FFFFFF] text-[#000000]">Nu bezig</span>' : ''}
+            <div class="p-5 flex items-start justify-between gap-4 transition hover:bg-[#263244]/25 ${isDone ? 'opacity-50' : ''}">
+              <div class="flex items-start gap-3">
+                <button onclick="toggleDayTaskDone('${day.iso}', '${block.key}')" title="Vink af" class="mt-0.5 w-5 h-5 rounded-full border-2 border-current flex items-center justify-center shrink-0 text-xs font-bold ${isDone ? 'bg-[#263244] text-[#FFFFFF]' : ''}">
+                  ${isDone ? '&#10003;' : ''}
+                </button>
+                <div onclick="${clickHandler}" class="cursor-pointer">
+                  <p class="text-base font-bold leading-snug ${isDone ? 'line-through' : ''}">${escapeHTML(block.title)}</p>
+                  <p class="text-xs opacity-75 mt-1">${escapeHTML(block.sub)}</p>
                 </div>
-                <p class="text-xs opacity-75 mt-1">${escapeHTML(les.sub)}</p>
               </div>
-              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#263244] text-[#FFFFFF] shrink-0">
-                ${les.start} &ndash; ${les.end}
-              </span>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#263244] text-[#FFFFFF] shrink-0">${block.start} &ndash; ${block.end}</span>
             </div>
           `;
-        });
-      } else if (isWorkDay) {
-        lastActivityEndMins = 17 * 60;
-        rowsHTML += `
-          <div class="p-5 flex items-start justify-between gap-4">
-            <div>
-              <p class="text-base font-bold leading-snug">Werk</p>
-              <p class="text-xs opacity-75 mt-1">${day.holiday ? 'Kerstvakantie • Vaste werkdag' : 'Vrije schooldag • Vaste werkdag'}</p>
-            </div>
-            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#263244] text-[#FFFFFF] shrink-0">
-              06:00 &ndash; 17:00
-            </span>
-          </div>
-        `;
-      }
-
-      // 2. BEREKEN TIJDSLOTEN VOOR RUST & DE 4 STUDIETAKEN (elk 30 min)
-      // Studietaken (Leerdoel 1, Leerdoel 2, Keten leren, Sector leren) verdwijnen NOOIT op tijd!
-      const breakMins = parseInt(state.breakMins, 10) || 45;
-      const g1 = getGoalById(state.activeGoalIds[0]);
-      const g2 = getGoalById(state.activeGoalIds[1]);
-      const currentStory = SCHOOL_STORIES[state.storyIndex % SCHOOL_STORIES.length];
-      const currentSector = SECTORS[state.sectorIndex % SECTORS.length];
-
-      let studyTasks = [
-        {
-          key: 'goal-0',
-          title: `Leerdoel 1 — ${g1.title}`,
-          trigger: `${g1.subject} • ${g1.trigger}`,
-          actionType: 'goal',
-          goalId: g1.id
-        },
-        {
-          key: 'goal-1',
-          title: `Leerdoel 2 — ${g2.title}`,
-          trigger: `${g2.subject} • ${g2.trigger}`,
-          actionType: 'goal',
-          goalId: g2.id
-        },
-        {
-          key: 'keten',
-          title: `Keten leren — ${currentStory.title.split('—')[0].trim()}`,
-          trigger: 'Lees hoofdstuk • Vloeiend boekverhaal (30 min)',
-          actionType: 'tab',
-          targetTab: 'school'
-        },
-        {
-          key: 'sector',
-          title: `Sector leren — ${currentSector.headline.replace('Kijk eens naar ', '')}`,
-          trigger: 'Verdiep je 30 min in deze marktsector',
-          actionType: 'tab',
-          targetTab: 'sector'
-        }
-      ];
-
-      let actualBreak = breakMins;
-      let cursor = lastActivityEndMins;
-
-      if (isFootballDay) {
-        const footballStart = 19 * 60; // 1140
-        const availableMins = footballStart - lastActivityEndMins;
-        if (availableMins < actualBreak + studyTasks.length * 30) {
-          actualBreak = Math.min(actualBreak, 30);
-          const maxTasksBeforeFootball = Math.max(1, Math.floor((availableMins - actualBreak) / 30));
-          studyTasks = studyTasks.slice(0, maxTasksBeforeFootball);
-        }
-      }
-
-      const breakStart = cursor;
-      const breakEnd = breakStart + actualBreak;
-      cursor = breakEnd;
-
-      // Rustrij (wordt ook verborgen zodra de pauze voorbij is)
-      rowsHTML += `
-        <div class="p-5 flex items-start justify-between gap-4">
-          <div>
-            <p class="text-base font-bold leading-snug">Rust (${actualBreak} min)</p>
-            <p class="text-xs opacity-75 mt-1">Pauze, eten &amp; opladen</p>
-          </div>
-          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#263244] text-[#FFFFFF] shrink-0">
-            ${toHHMM(breakStart)} &ndash; ${toHHMM(breakEnd)}
-          </span>
-        </div>
-      `;
-
-      // Uniforme rijen voor alle studietaken (ALTIJD zichtbaar ongeacht de klok!)
-      const dayDoneMap = state.doneTasksByDay[day.iso] || {};
-
-      studyTasks.forEach(task => {
-        const sStart = toHHMM(cursor);
-        const sEnd = toHHMM(cursor + 30);
-        cursor += 30;
-        const isDone = Boolean(dayDoneMap[task.key]);
-
-        const clickHandler = task.actionType === 'goal'
-          ? `openGoalModal('${task.goalId}', '${task.key}')`
-          : `switchTab('${task.targetTab}')`;
-
-        rowsHTML += `
-          <div class="p-5 flex items-start justify-between gap-4 transition hover:bg-[#263244]/25 ${isDone ? 'opacity-50' : ''}">
-            <div class="flex items-start gap-3">
-              <button
-                onclick="toggleDayTaskDone('${day.iso}', '${task.key}')"
-                title="Vink af"
-                class="mt-0.5 w-5 h-5 rounded-full border-2 border-current flex items-center justify-center shrink-0 text-xs font-bold ${isDone ? 'bg-[#263244] text-[#FFFFFF]' : ''}">
-                ${isDone ? '&#10003;' : ''}
-              </button>
-              <div onclick="${clickHandler}" class="cursor-pointer">
-                <p class="text-base font-bold leading-snug ${isDone ? 'line-through' : ''}">${escapeHTML(task.title)}</p>
-                <p class="text-xs opacity-75 mt-1">${escapeHTML(task.trigger)}</p>
+        } else {
+          rowsHTML += `
+            <div class="p-5 flex items-start justify-between gap-4 ${isPastTime ? 'opacity-45' : ''}">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="text-base font-bold leading-snug">${escapeHTML(block.title)}</p>
+                  ${isActiveTime ? '<span class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-[#FFFFFF] text-[#000000]">Nu bezig</span>' : ''}
+                </div>
+                <p class="text-xs opacity-75 mt-1">${escapeHTML(block.sub)}</p>
               </div>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#263244] text-[#FFFFFF] shrink-0">${block.start} &ndash; ${block.end}</span>
             </div>
-            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#263244] text-[#FFFFFF] shrink-0">
-              ${sStart} &ndash; ${sEnd}
-            </span>
-          </div>
-        `;
+          `;
+        }
       });
 
-      // 3. VOETBAL OP DINSDAG EN DONDERDAG (19:00 - 23:00)
-      if (isFootballDay) {
-        rowsHTML += `
-          <div class="p-5 flex items-start justify-between gap-4">
-            <div>
-              <p class="text-base font-bold leading-snug">Voetbal</p>
-              <p class="text-xs opacity-75 mt-1">Vaste trainings- / wedstrijdavond</p>
-            </div>
-            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#263244] text-[#FFFFFF] shrink-0">
-              19:00 &ndash; 23:00
-            </span>
-          </div>
-        `;
-      }
-
-      // Toon knop onderaan als er voorbije lessen/blokken zijn verborgen (of weer getoond)
       if (hiddenScheduleCount > 0 || state.showPastLessons) {
         togglePastBtn.classList.remove('hidden');
         togglePastBtn.textContent = state.showPastLessons
-          ? 'Verberg voorbije lessen'
-          : `Toon ${hiddenScheduleCount} voorbije ${hiddenScheduleCount === 1 ? 'les' : 'lessen'}`;
+          ? 'Verberg voorbije blokken'
+          : `Toon ${hiddenScheduleCount} voorbije ${hiddenScheduleCount === 1 ? 'blok' : 'blokken'}`;
       } else {
         togglePastBtn.classList.add('hidden');
-      }
-
-      const sideStatusEl = document.getElementById('sidebar-lessons-status');
-      if (sideStatusEl) {
-        sideStatusEl.textContent = hiddenScheduleCount > 0
-          ? `${hiddenScheduleCount} ${hiddenScheduleCount === 1 ? 'les' : 'lessen'} automatisch verborgen.`
-          : 'Alle resterende lessen en leerdoelen staan klaar.';
       }
 
       frame.innerHTML = rowsHTML;
@@ -1490,9 +1376,7 @@
 
     function updateSidePanels() {
       const g1 = getGoalById(state.activeGoalIds[0]);
-      const currentSector = SECTORS[state.sectorIndex % SECTORS.length];
-
-      // Laptop rechter zijbalk
+      const currentSector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
       const rgSub = document.getElementById('rail-goal-subject');
       const rgTitle = document.getElementById('rail-goal-title');
       const rgSum = document.getElementById('rail-goal-summary');
@@ -1503,7 +1387,6 @@
         rgSum.textContent = g1.summary;
         rgBtn.onclick = () => openGoalModal(g1.id, 'goal-0');
       }
-
       const rsTitle = document.getElementById('rail-sector-title');
       const rsIntro = document.getElementById('rail-sector-intro');
       if (rsTitle && currentSector) {
@@ -1520,26 +1403,18 @@
       if (state.doneTasksByDay[dayIso][taskKey]) showToast('Taak afgevinkt!');
     }
 
-    // =========================================================================
-    // 8. LEERKAART MODAL (VOOR TELEFOON, TABLET & LAPTOP)
-    // =========================================================================
-    let activeModalTaskKey = null;
-
     function openGoalModal(goalId, taskKey) {
       const goal = getGoalById(goalId);
       activeModalTaskKey = taskKey;
-
       document.getElementById('gm-subject').textContent = goal.subject;
       document.getElementById('gm-title').textContent = goal.title;
       document.getElementById('gm-trigger').textContent = goal.trigger;
       document.getElementById('gm-summary').textContent = goal.summary;
       document.getElementById('gm-question').textContent = goal.question;
-
       const ansBox = document.getElementById('gm-answer-box');
       ansBox.textContent = goal.answer;
       ansBox.classList.add('hidden');
       document.getElementById('gm-reveal-btn').classList.remove('hidden');
-
       document.getElementById('goal-modal').classList.remove('hidden');
     }
 
@@ -1557,11 +1432,9 @@
       const pool = state.subjectFilter === 'ALL'
         ? STUDY_GOALS_BANK
         : STUDY_GOALS_BANK.filter(g => g.subject === state.subjectFilter);
-
       const candidates = pool.filter(g => !state.activeGoalIds.includes(g.id));
       const pickFrom = candidates.length > 0 ? candidates : pool;
       const nextGoal = pickFrom[Math.floor(Math.random() * pickFrom.length)];
-
       state.activeGoalIds[slotIdx] = nextGoal.id;
       saveState();
       renderAgenda();
@@ -1581,11 +1454,13 @@
       showToast('Leerdoel afgerond!');
     }
 
-    // Instellingen Modal
     function openSettingsModal() {
       document.getElementById('input-break-mins').value = String(state.breakMins || 45);
       document.getElementById('input-subject-filter').value = state.subjectFilter || 'ALL';
       document.getElementById('input-sim-time').value = state.simulatedTime || '';
+      document.getElementById('input-sound-enabled').checked = Boolean(state.soundEnabled);
+      document.getElementById('input-ntfy-topic').value = state.ntfyTopic || '';
+      updateNotifPermissionLabel();
       document.getElementById('settings-modal').classList.remove('hidden');
     }
 
@@ -1600,14 +1475,16 @@
     function saveSettingsModal() {
       state.breakMins = parseInt(document.getElementById('input-break-mins').value, 10) || 45;
       state.simulatedTime = document.getElementById('input-sim-time').value || '';
+      state.soundEnabled = document.getElementById('input-sound-enabled').checked;
+      state.ntfyTopic = document.getElementById('input-ntfy-topic').value.trim();
       const newFilter = document.getElementById('input-subject-filter').value;
       const filterChanged = newFilter !== state.subjectFilter;
       state.subjectFilter = newFilter;
+      state.lastNotifiedKey = '';
 
       updateClocksAndDeviceLabel();
-      if (filterChanged) {
-        drawNewGoalsForDay();
-      } else {
+      if (filterChanged) drawNewGoalsForDay();
+      else {
         saveState();
         renderAgenda();
       }
@@ -1615,30 +1492,24 @@
       showToast('Instellingen opgeslagen!');
     }
 
-    // 30-minuten timer (synchroon tussen mobiel/tablet en laptop)
     let timerSeconds = 30 * 60;
     let timerInterval = null;
 
     function updateTimerUI() {
       const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
       const s = String(timerSeconds % 60).padStart(2, '0');
-      const formatted = `${m}:${s}`;
-      const timerEl = document.getElementById('timer-display');
-      if (timerEl) timerEl.textContent = formatted;
-    }
-
-    function updateTimerButtonLabels(label) {
-      const btn = document.getElementById('timer-btn');
-      if (btn) btn.textContent = label;
+      const el = document.getElementById('timer-display');
+      if (el) el.textContent = `${m}:${s}`;
     }
 
     function toggleTimer() {
+      const btn = document.getElementById('timer-btn');
       if (timerInterval) {
         clearInterval(timerInterval);
         timerInterval = null;
-        updateTimerButtonLabels('Start');
+        if (btn) btn.textContent = 'Start';
       } else {
-        updateTimerButtonLabels('Pauze');
+        if (btn) btn.textContent = 'Pauze';
         timerInterval = setInterval(() => {
           if (timerSeconds > 0) {
             timerSeconds--;
@@ -1646,21 +1517,20 @@
           } else {
             clearInterval(timerInterval);
             timerInterval = null;
-            updateTimerButtonLabels('Start');
-            showToast('30 minuten focus voltooid!');
+            if (btn) btn.textContent = 'Start';
+            showCoachAlert('30 minuten klaar!', 'Schrijf nu in 2-3 zinnen op wat je hebt gelezen en geleerd.', 'Naar vragen', () => switchTab('school'), true);
           }
         }, 1000);
       }
     }
 
     function resetTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
       timerSeconds = 30 * 60;
       updateTimerUI();
-      updateTimerButtonLabels('Start');
+      const btn = document.getElementById('timer-btn');
+      if (btn) btn.textContent = 'Start';
     }
 
     function startFocusFromTab() {
@@ -1670,58 +1540,30 @@
       showToast('30 min verdiepingstimer gestart!');
     }
 
-    // =========================================================================
-    // 9. SCHOOLVERHAAL (1 VLOEIEND BOEK + DESKTOP OVERZICHT)
-    // =========================================================================
     function renderSchoolStory() {
       const idx = state.storyIndex % SCHOOL_STORIES.length;
       const story = state.aiStory || SCHOOL_STORIES[idx];
 
       document.getElementById('chapter-label').textContent = state.aiStory ? 'AI-gegenereerd • Tuinbouw & Agribusiness' : `Hoofdstuk ${idx + 1} van ${SCHOOL_STORIES.length} • Tuinbouw & Agribusiness`;
-      document.getElementById('chapter-readtime').textContent = story.readTime || 'Leestijd: circa 5 min';
+      document.getElementById('chapter-readtime').textContent = story.readTime || 'Leestijd: circa 4 min';
       document.getElementById('story-title').textContent = story.title;
-
       document.getElementById('book-content').innerHTML = (story.paragraphs || []).map(p => `<p>${escapeHTML(p)}</p>`).join('');
-      const schoolStatus = document.getElementById('school-ai-status');
-      if (schoolStatus && state.aiStory) schoolStatus.textContent = 'Nieuw verhaal gemaakt door Gemini.';
 
-      // Laptop rechterkolom: Hoofdstuklijst & kernpunten
-      const chList = document.getElementById('desktop-chapter-list');
-      if (chList) {
-        chList.innerHTML = SCHOOL_STORIES.map((s, i) => `
-          <button onclick="selectStory(${i})" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs transition flex items-center justify-between ${i === idx ? 'bg-[#000000] text-[#FFFFFF] font-bold' : 'text-[#FFFFFF]/80 hover:bg-[#000000]/40'}">
-            <span>${i + 1}. ${escapeHTML(s.shortName)}</span>
-            <span class="opacity-65">${i === idx ? 'Lezen' : '&rarr;'}</span>
-          </button>
-        `).join('');
-      }
-
-      const takeawaysEl = document.getElementById('desktop-story-takeaways');
-      if (takeawaysEl && story.takeaways) {
-        takeawaysEl.innerHTML = story.takeaways
-          .map(item => `<li class="flex items-start gap-2"><span class="font-bold">&bull;</span><span>${escapeHTML(item)}</span></li>`)
-          .join('');
-      }
-    }
-
-    function selectStory(index) {
-      state.storyIndex = index;
-      saveState();
-      renderSchoolStory();
-      renderAgenda();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const questions = story.questions || [
+        'Wat heb je gelezen over het proces in deze keten?',
+        'Wat heb je geleerd dat je direct kunt toepassen?'
+      ];
+      document.getElementById('school-questions-list').innerHTML = questions.map(q => `<li>${escapeHTML(q)}</li>`).join('');
+      renderReflectionsList('school');
     }
 
     function nextStory() {
       state.aiStoryLoaded = false;
       state.aiStory = null;
+      document.getElementById('school-ai-feedback').classList.add('hidden');
       generateAIContent('school');
     }
 
-
-    // =========================================================================
-    // 10. SECTOR LEREN & WATCHLIST
-    // =========================================================================
     function renderSector() {
       const idx = state.sectorIndex % SECTORS.length;
       const sector = state.aiSector || SECTORS[idx];
@@ -1729,12 +1571,19 @@
       document.getElementById('sector-headline').textContent = sector.headline;
       document.getElementById('sector-intro').textContent = sector.intro;
       document.getElementById('sector-why').textContent = sector.why;
+
+      const questions = sector.questions || [
+        'Wat is hier de sterkste moat of het grootste risico?',
+        'Wat heb je geleerd over hoe deze sector geld verdient?'
+      ];
+      document.getElementById('sector-questions-list').innerHTML = questions.map(q => `<li>${escapeHTML(q)}</li>`).join('');
       renderWatchlist();
     }
 
     function nextSector() {
       state.aiSectorLoaded = false;
       state.aiSector = null;
+      document.getElementById('sector-ai-feedback').classList.add('hidden');
       generateAIContent('sector');
     }
 
@@ -1743,32 +1592,51 @@
       const status = document.getElementById(isSchool ? 'school-ai-status' : 'sector-ai-status');
       const button = document.getElementById(isSchool ? 'next-story-button' : 'next-sector-button');
       if (!GEMINI_WORKER_URL || GEMINI_WORKER_URL.includes('VUL_HIER')) {
-        if (status) status.textContent = 'Gemini is nog niet gekoppeld. Stel eerst de Cloudflare Worker in en vul daarna de Worker-URL in de HTML in.';
+        if (status) status.textContent = 'Gemini is nog niet gekoppeld.';
         return;
       }
       if (status) status.textContent = 'Gemini maakt nieuwe inhoud…';
       if (button) { button.disabled = true; button.textContent = 'Bezig met genereren…'; button.classList.add('opacity-60'); }
       try {
         const response = await fetch(GEMINI_WORKER_URL.replace(/\/$/, '') + '/generate', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type, context: isSchool ? 'Tuinbouw, agribusiness, agrologistiek, bodem, water, bemesting, plant en interne logistiek. Schrijf leerzaam en als een vloeiend hoofdstuk.' : 'Investment banking en sectoranalyse. Kies een interessante sector en leg uit hoe de waardeketen, verdienmodellen, concurrentievoordelen, risico’s en beursgenoteerde bedrijven werken.' })
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type,
+            context: isSchool
+              ? 'Tuinbouw, agribusiness, agrologistiek, bodem, water, bemesting, plant en interne logistiek.'
+              : 'Investment banking en sectoranalyse. Kies een interessante sector en leg uit hoe de waardeketen, marges, moats en risico’s werken.'
+          })
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Gemini-aanvraag mislukt.');
         if (isSchool) {
           if (!data.title || !Array.isArray(data.paragraphs)) throw new Error('Gemini gaf geen geldig verhaal terug.');
-          state.aiStory = { title: data.title, paragraphs: data.paragraphs, readTime: data.readTime || 'Leestijd: circa 5 min', shortName: data.title, takeaways: data.takeaways || [] };
+          state.aiStory = {
+            title: data.title,
+            paragraphs: data.paragraphs,
+            readTime: data.readTime || 'Leestijd: circa 4 min',
+            shortName: data.title,
+            takeaways: data.takeaways || [],
+            questions: data.questions || [
+              'Wat heb je gelezen in dit hoofdstuk?',
+              'Wat heb je geleerd en hoe pas je dat toe?'
+            ]
+          };
           state.aiStoryLoaded = true;
           renderSchoolStory();
           if (status) status.textContent = 'Nieuw verhaal gemaakt door Gemini.';
         } else {
           if (!data.headline || !data.intro || !data.why) throw new Error('Gemini gaf geen geldige sector terug.');
-          state.aiSector = data;
+          state.aiSector = {
+            ...data,
+            questions: data.questions || [
+              'Wat is hier de sterkste moat of het grootste risico?',
+              'Wat heb je geleerd over deze sector?'
+            ]
+          };
           state.aiSectorLoaded = true;
-          document.getElementById('sector-headline').textContent = data.headline;
-          document.getElementById('sector-intro').textContent = data.intro;
-          document.getElementById('sector-why').textContent = data.why;
-          document.getElementById('sector-counter').textContent = 'AI-GEGENEREERDE SECTOR • INVESTMENT BANKING';
+          renderSector();
           if (status) status.textContent = 'Nieuwe sectoranalyse gemaakt door Gemini.';
         }
         saveState();
@@ -1776,14 +1644,61 @@
         console.error(error);
         if (status) status.textContent = `Genereren mislukt: ${error.message}`;
       } finally {
-        if (button) { button.disabled = false; button.textContent = isSchool ? 'Genereer nieuw AI-verhaal →' : 'Genereer nieuwe sector →'; button.classList.remove('opacity-60'); }
+        if (button) {
+          button.disabled = false;
+          button.textContent = isSchool ? 'Genereer nieuw AI-verhaal →' : 'Genereer nieuwe sector →';
+          button.classList.remove('opacity-60');
+        }
       }
+    }
+
+    function saveReflection(kind) {
+      const inputEl = document.getElementById('school-reflection-input');
+      const text = inputEl.value.trim();
+      if (!text) {
+        showToast('Vul eerst in wat je hebt gelezen/geleerd');
+        return;
+      }
+      const story = state.aiStory || SCHOOL_STORIES[state.storyIndex % SCHOOL_STORIES.length];
+      state.schoolReflections.unshift({
+        id: Date.now(),
+        topic: story.title,
+        text
+      });
+      inputEl.value = '';
+      saveState();
+      renderReflectionsList('school');
+      showToast('Antwoord opgeslagen!');
+    }
+
+    function renderReflectionsList(kind) {
+      const el = document.getElementById('school-saved-list');
+      if (!el) return;
+      if (!state.schoolReflections || state.schoolReflections.length === 0) {
+        el.innerHTML = '';
+        return;
+      }
+      el.innerHTML = state.schoolReflections.slice(0, 5).map(item => `
+        <div class="p-3 rounded-2xl bg-[#000000]/75 text-xs space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold">${escapeHTML(item.topic)}</span>
+            <button onclick="deleteReflection(${item.id})" class="opacity-65 hover:opacity-100">&times;</button>
+          </div>
+          <p class="opacity-85 leading-relaxed">${escapeHTML(item.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    function deleteReflection(id) {
+      state.schoolReflections = state.schoolReflections.filter(x => x.id !== id);
+      saveState();
+      renderReflectionsList('school');
     }
 
     function saveToWatchlist() {
       const note = document.getElementById('sector-note-input').value.trim();
       if (!note) {
-        showToast('Schrijf eerst een korte observatie');
+        showToast('Schrijf eerst je antwoord/observatie');
         return;
       }
       const sector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
@@ -1810,7 +1725,7 @@
         el.innerHTML = '';
         return;
       }
-      el.innerHTML = state.watchlist.map(item => `
+      el.innerHTML = state.watchlist.slice(0, 5).map(item => `
         <div class="p-3.5 rounded-2xl bg-[#263244] text-[#FFFFFF] flex items-start justify-between gap-2 text-xs">
           <div>
             <span class="font-bold block">${escapeHTML(item.sector)}</span>
@@ -1821,9 +1736,50 @@
       `).join('');
     }
 
-    // =========================================================================
-    // 11. TRADE NEWS & THEMA (#000000, #FFFFFF, #263244)
-    // =========================================================================
+    async function checkReflectionWithAI(kind) {
+      const isSchool = kind === 'school';
+      const inputEl = document.getElementById(isSchool ? 'school-reflection-input' : 'sector-note-input');
+      const feedbackEl = document.getElementById(isSchool ? 'school-ai-feedback' : 'sector-ai-feedback');
+      const btnEl = document.getElementById(isSchool ? 'school-check-ai-btn' : 'sector-check-ai-btn');
+      const answer = inputEl.value.trim();
+
+      if (!answer) {
+        showToast('Typ eerst wat je hebt gelezen of geleerd');
+        return;
+      }
+
+      const story = state.aiStory || SCHOOL_STORIES[state.storyIndex % SCHOOL_STORIES.length];
+      const sector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
+
+      feedbackEl.classList.remove('hidden');
+      feedbackEl.innerHTML = '<p class="opacity-75">AI checkt je antwoord…</p>';
+      if (btnEl) btnEl.disabled = true;
+
+      try {
+        const res = await fetch(GEMINI_WORKER_URL.replace(/\/$/, '') + '/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'check',
+            topic: isSchool ? story.title : sector.headline,
+            answer,
+            referencePoints: isSchool ? (story.takeaways || []) : [sector.intro, sector.why]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Check mislukt');
+        feedbackEl.innerHTML = `
+          <p class="font-bold">Coach-feedback:</p>
+          <p>${escapeHTML(data.feedback || '')}</p>
+          <p class="pt-1 font-semibold">Volgende checkvraag: ${escapeHTML(data.followUp || '')}</p>
+        `;
+      } catch (err) {
+        feedbackEl.innerHTML = `<p>Check mislukt: ${escapeHTML(err.message)}</p>`;
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+      }
+    }
+
     function renderTradeChecks() {
       [0, 1, 2].forEach(i => {
         const box = document.getElementById(`rem-${i + 1}`);
@@ -1897,12 +1853,10 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
-      // De app opent altijd op de dagagenda, ook als eerder een andere tab openstond.
       state.activeTab = 'agenda';
-      // Selecteer automatisch vandaag als die in het rooster zit
       const realToday = getEffectiveNow().todayIso;
       const foundTodayIdx = SCHEDULE_DAYS.findIndex(d => d.iso === realToday);
-      if (foundTodayIdx !== -1 && !localStorage.getItem('zen_assistant_v4')) {
+      if (foundTodayIdx !== -1 && !localStorage.getItem('zen_assistant_v5')) {
         state.dayIndex = foundTodayIdx;
       }
 
@@ -1913,15 +1867,12 @@
       renderSector();
       renderTradeChecks();
       updateTimerUI();
-      switchTab(state.activeTab || 'agenda');
+      switchTab('agenda');
 
-      // Ververs klok en lesstatus elke 30 seconden automatisch
       setInterval(() => {
         updateClocksAndDeviceLabel();
         renderAgenda();
       }, 30000);
-
-      window.addEventListener('resize', updateClocksAndDeviceLabel);
     });
   </script>
 </body>
