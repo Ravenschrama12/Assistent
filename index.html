@@ -168,7 +168,10 @@
 
       <div class="space-y-2 pt-4 border-t border-[#263244]">
         <button onclick="triggerNowNudge(true)" class="w-full py-2.5 px-3 rounded-2xl bg-[#FFFFFF] text-[#000000] text-xs font-bold hover:opacity-90 transition">
-          Stuur mij nu een seintje
+          Seintje naar telefoon
+        </button>
+        <button onclick="planTomorrow()" class="w-full py-2.5 px-3 rounded-2xl border border-[#263244] text-xs font-semibold hover:opacity-90 transition">
+          Plan morgen alvast
         </button>
         <button onclick="openSettingsModal()" title="Instellen &amp; Tijd" aria-label="Instellen en tijd" class="w-full h-11 rounded-2xl bg-[#263244] text-[#FFFFFF] hover:opacity-90 transition flex items-center justify-center">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
@@ -215,22 +218,39 @@
         <!-- =============================================================== -->
         <section id="view-agenda" class="tab-view fade-in space-y-4">
 
-          <!-- Actieve Coach-opdracht ("Nu ga je dit doen") -->
-          <div id="coach-now-card" class="rounded-[26px] bg-[#263244] text-[#FFFFFF] p-4 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-[#FFFFFF]/15">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#FFFFFF]/75 font-semibold">
-                <span>Jouw Assistent Zegt</span>
-                <span id="coach-alert-status-pill" class="px-2 py-0.5 rounded-full bg-[#000000] text-[#FFFFFF]">Live Coach</span>
+          <!-- Actieve Coach-opdracht + dagplan -->
+          <div id="coach-now-card" class="rounded-[26px] bg-[#263244] text-[#FFFFFF] p-4 md:p-5 space-y-3 border border-[#FFFFFF]/15">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#FFFFFF]/75 font-semibold">
+                  <span>Jouw Assistent Zegt</span>
+                  <span id="coach-alert-status-pill" class="px-2 py-0.5 rounded-full bg-[#000000] text-[#FFFFFF]">Live Coach</span>
+                </div>
+                <p id="coach-now-headline" class="text-sm md:text-base font-bold leading-snug">Nu ga je aan de slag met je eerstvolgende blok</p>
+                <p id="coach-now-detail" class="text-xs text-[#FFFFFF]/80 leading-relaxed"></p>
               </div>
-              <p id="coach-now-headline" class="text-sm md:text-base font-bold leading-snug">Nu ga je aan de slag met je eerstvolgende blok</p>
-              <p id="coach-now-detail" class="text-xs text-[#FFFFFF]/80 leading-relaxed"></p>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="coach-now-start-btn" onclick="startCurrentCoachBlock()" class="px-3.5 py-2 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold hover:opacity-90 transition">
+                  Start blok
+                </button>
+                <button onclick="triggerNowNudge(true)" class="px-3 py-2 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-semibold hover:opacity-90 transition" title="Stuur naar telefoon via ntfy">
+                  Naar telefoon
+                </button>
+              </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button id="coach-now-start-btn" onclick="startCurrentCoachBlock()" class="px-3.5 py-2 rounded-xl bg-[#FFFFFF] text-[#000000] text-xs font-bold hover:opacity-90 transition">
-                Start blok
+            <div class="rounded-2xl bg-[#000000]/45 border border-[#FFFFFF]/10 p-3 space-y-1.5">
+              <p class="text-[11px] uppercase tracking-wider font-semibold text-[#FFFFFF]/70">Dagplan vandaag</p>
+              <p id="coach-day-plan" class="text-xs leading-relaxed text-[#FFFFFF]/90">Wordt geladen…</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="planTomorrow()" class="px-3 py-2 rounded-xl border border-[#FFFFFF]/25 text-xs font-semibold hover:bg-[#000000]/30 transition">
+                Plan morgen alvast →
               </button>
-              <button onclick="triggerNowNudge(true)" class="px-3 py-2 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-semibold hover:opacity-90 transition">
-                Geef seintje
+              <button onclick="forceRefreshAIDayPlan()" class="px-3 py-2 rounded-xl border border-[#FFFFFF]/25 text-xs font-semibold hover:bg-[#000000]/30 transition">
+                AI-plan vernieuwen
+              </button>
+              <button onclick="sendDayPlanToPhone()" class="px-3 py-2 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-semibold hover:opacity-90 transition">
+                Stuur dagplan naar telefoon
               </button>
             </div>
           </div>
@@ -302,7 +322,10 @@
             </div>
             <ul id="school-questions-list" class="space-y-1.5 text-sm leading-relaxed list-disc list-inside text-[#FFFFFF]/95"></ul>
 
-            <textarea id="school-reflection-input" rows="4" placeholder="Schrijf in je eigen woorden: wat heb je gelezen over de keten en wat heb je geleerd dat je kunt toepassen?" class="w-full rounded-2xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 p-3 text-sm focus:outline-none focus:border-[#FFFFFF]"></textarea>
+            <textarea id="school-reflection-input" rows="5" placeholder="Terugkoppeling in eigen woorden:
+1) Wat heb je precies gelezen (keten, proces, getallen)?
+2) Waar is dit goed voor / waar niet?
+3) Wat kun jij hieruit toepassen in teelt of logistiek?" class="w-full rounded-2xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 p-3 text-sm focus:outline-none focus:border-[#FFFFFF]"></textarea>
 
             <div class="flex flex-wrap gap-2">
               <button onclick="saveReflection('school')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-bold text-xs hover:opacity-90 transition">
@@ -368,7 +391,10 @@
               </div>
               <ul id="sector-questions-list" class="space-y-1.5 text-xs md:text-sm opacity-90 list-disc list-inside"></ul>
 
-              <textarea id="sector-note-input" rows="4" placeholder="Beantwoord de vragen: wat is hier de moat of het grootste risico, en wat heb je geleerd?" class="w-full rounded-2xl bg-[#263244]/40 border border-[#263244] p-3 text-sm focus:outline-none focus:border-[#FFFFFF]"></textarea>
+              <textarea id="sector-note-input" rows="5" placeholder="Kort verslag voor de assistent:
+1) Wat is de sterkste moat / grootste risico?
+2) Welk type bedrijf of schakel is interessant (en waarom)?
+3) Wat heb je geleerd dat je meeneemt in je analyse?" class="w-full rounded-2xl bg-[#263244]/40 border border-[#263244] p-3 text-sm focus:outline-none focus:border-[#FFFFFF]"></textarea>
 
               <div class="flex flex-wrap gap-2">
                 <button onclick="saveToWatchlist()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#FFFFFF] text-[#000000] font-semibold text-xs hover:opacity-90 transition">
@@ -392,46 +418,46 @@
         <section id="view-news" class="tab-view hidden fade-in space-y-4">
           <div class="rounded-[28px] bg-[#263244] text-[#FFFFFF] p-5 space-y-2.5">
             <div class="flex items-center justify-between text-xs text-[#FFFFFF]/75">
-              <span>Nasdaq Briefing &bull; Di 15 dec 2026</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#FFFFFF] font-semibold">VIX 24,61</span>
+              <span>Nasdaq Briefing &bull; Wo 16 dec 2026</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#FFFFFF] font-semibold">VIX ~23,8</span>
             </div>
-            <h2 class="text-xl font-bold tracking-tight">Nasdaq 23.308,75 (-1,18%) &rarr; Futures +0,7%</h2>
+            <h2 class="text-xl font-bold tracking-tight">Nasdaq focus: na PPI-reactie &amp; AI-flow</h2>
             <p class="text-xs text-[#FFFFFF]/85 leading-relaxed">
-              Na een zwakkere maandag veren pre-market futures vandaag op. Verhoogde volatiliteit (VIX rond 24,6) vraagt om strak risicobeheer rondom de Amerikaanse opening.
+              Woensdag 16 december. Na de PPI-cijfers van gisteren blijft de focus op rentegevoelige tech en AI-namen. Strak risicobeheer blijft leidend rond de Amerikaanse opening en eventuele vervolgcijfers.
             </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-3">
             <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
               <div class="flex items-center justify-between text-[11px] opacity-70">
-                <span>1. MACRO-TRIGGER</span>
-                <span>14:30 CET</span>
+                <span>1. MACRO &amp; RENTE</span>
+                <span>Live</span>
               </div>
-              <h3 class="text-sm font-bold">Amerikaanse PPI-inflatiecijfers</h3>
+              <h3 class="text-sm font-bold">Rente &amp; Fed-verwachtingen na PPI</h3>
               <p class="text-xs opacity-85 leading-relaxed">
-                Producentenprijzen (PPI) geven direct richting aan de Amerikaanse 10-jaarsrente en Fed-verwachtingen. Een hoger dan verwacht cijfer zet groeiaandelen op de Nasdaq direct onder druk.
+                De reactie op de producentenprijzen van gisteren bepaalt vandaag nog steeds de toon voor de 10-jaarsrente. Hogere of hardnekkige inflatiecijfers drukken groeiaandelen; lagere cijfers geven ruimte aan Nasdaq-tech.
               </p>
             </article>
 
             <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
               <div class="flex items-center justify-between text-[11px] opacity-70">
-                <span>2. TECH &amp; INDEX FLOW</span>
-                <span>NASDAQ: ANT</span>
+                <span>2. AI &amp; INDEX FLOW</span>
+                <span>NASDAQ-100</span>
               </div>
-              <h3 class="text-sm font-bold">Anthropic lock-up afloop richting Nasdaq-100</h3>
+              <h3 class="text-sm font-bold">Anthropic / AI-namen richting 21 december</h3>
               <p class="text-xs opacity-85 leading-relaxed">
-                Tot 303 miljoen aandelen worden vrij verhandelbaar in aanloop naar de opname in de Nasdaq-100 op 21 december. Verwacht extra volume en schommelingen in AI-gerelateerde namen.
+                Lock-up volume en verwachte opname in de Nasdaq-100 op 21 december blijven een bron van extra volume en short-term schommelingen in AI-gerelateerde namen. Let op liquiditeit rond de open.
               </p>
             </article>
 
             <article class="rounded-[24px] border border-[#263244] p-4 space-y-1.5">
               <div class="flex items-center justify-between text-[11px] opacity-70">
                 <span>3. CLOUD &amp; SEMIS</span>
-                <span>ORCL / NVDA</span>
+                <span>ORCL / NVDA / AVGO</span>
               </div>
-              <h3 class="text-sm font-bold">Oracle (+38% cloudgroei) steunt sentiment, Nvidia onder vergrootglas</h3>
+              <h3 class="text-sm font-bold">Cloudvraag blijft sterk, semis onder de loep</h3>
               <p class="text-xs opacity-85 leading-relaxed">
-                Sterke cloudvraag bij Oracle bewijst dat AI-investeringen doorlopen, terwijl handelaren scherp letten op export- en handelsnieuws rond Nvidia.
+                Sterke cloudcijfers (o.a. Oracle) ondersteunen het AI-investeringsthema. Tegelijk blijft Nvidia en de bredere semis-sector gevoelig voor handels- en exportnieuws. Focus op levels en positiegrootte.
               </p>
             </article>
 
@@ -439,7 +465,7 @@
               <p class="text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/80">Pre-Trade Discipline Rem</p>
               <label class="flex items-start gap-3 text-xs cursor-pointer">
                 <input id="rem-1" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 accent-[#000000] w-4 h-4 rounded" />
-                <span>Ik handel niet tijdens de eerste 15 minuten na opening of direct bij macro-nieuws (PPI).</span>
+                <span>Ik handel niet in de eerste 15 minuten na opening en niet direct op macro-nieuws.</span>
               </label>
               <label class="flex items-start gap-3 text-xs cursor-pointer">
                 <input id="rem-2" type="checkbox" onchange="saveTradeChecks()" class="mt-0.5 accent-[#000000] w-4 h-4 rounded" />
@@ -482,11 +508,11 @@
       <div class="rounded-[26px] bg-[#263244] text-[#FFFFFF] p-5 space-y-2">
         <div class="flex items-center justify-between text-[11px] opacity-75">
           <span class="uppercase tracking-wider font-semibold">Nasdaq Pulse</span>
-          <span class="px-2 py-0.5 rounded-full bg-[#000000] font-semibold">VIX 24,61</span>
+          <span class="px-2 py-0.5 rounded-full bg-[#000000] font-semibold">VIX ~23,8</span>
         </div>
-        <p class="text-sm font-bold">23.308,75 (-1,18%) &bull; Fut +0,7%</p>
+        <p class="text-sm font-bold">Focus: rente + AI-flow</p>
         <p class="text-xs opacity-85 leading-relaxed">
-          Let vandaag op Amerikaanse PPI-cijfers (14:30) en de Anthropic lock-up richting Nasdaq-100 opname.
+          Na PPI: let op rentegevoelige tech, Anthropic/AI volume en semis. Discipline eerst.
         </p>
         <button onclick="switchTab('news')" class="text-xs underline font-semibold pt-1">
           Bekijk volledige briefing &rarr;
@@ -593,23 +619,22 @@
       </div>
 
       <div class="pt-1 border-t border-[#FFFFFF]/15 space-y-2">
-        <label class="block text-xs font-semibold">Meldingen ("Nu ga je dit doen")</label>
+        <label class="block text-xs font-semibold">Geluid in de app</label>
         <label class="flex items-center gap-2.5 text-xs cursor-pointer">
           <input id="input-sound-enabled" type="checkbox" class="w-4 h-4 accent-[#FFFFFF]" />
-          <span>Hoorbaar seintje bij nieuw blok</span>
+          <span>Hoorbaar seintje bij nieuw blok (in Safari/laptop)</span>
         </label>
-        <div class="flex items-center justify-between gap-2">
-          <button type="button" onclick="requestBrowserNotifications()" class="py-2 px-3 rounded-xl bg-[#000000] text-[#FFFFFF] text-xs font-semibold border border-[#FFFFFF]/20">
-            Zet browsermeldingen aan
-          </button>
-          <span id="notif-permission-label" class="text-[11px] opacity-75">Status: onbekend</span>
-        </div>
       </div>
 
       <div class="pt-1 border-t border-[#FFFFFF]/15 space-y-1.5">
-        <label class="block text-xs font-semibold">Appje op telefoon via ntfy.sh (optioneel)</label>
+        <label class="block text-xs font-semibold">Telefoonmeldingen (ntfy) — aanbevolen op iPhone/Safari</label>
         <input id="input-ntfy-topic" type="text" placeholder="Bijv. raven12-assistent-2026" class="w-full rounded-xl bg-[#000000] text-[#FFFFFF] border border-[#FFFFFF]/20 px-3 py-2 text-sm" />
-        <p class="text-[11px] opacity-70">Installeer de gratis ntfy-app op je telefoon en abonneer op exact deze naam om pushmeldingen te krijgen.</p>
+        <p class="text-[11px] opacity-70 leading-relaxed">
+          1) Installeer de gratis <strong>ntfy</strong>-app op je iPhone.<br/>
+          2) Abonneer op <em>exact</em> dezelfde topic-naam als hierboven.<br/>
+          3) Bij openen van de app krijg je het dagplan op je telefoon; bij een nieuw blok een seintje.
+        </p>
+        <p class="text-[11px] opacity-60">Browser-push in Safari op iPhone is beperkt — ntfy is de betrouwbare route.</p>
       </div>
 
       <div class="flex gap-2.5 pt-1">
@@ -829,8 +854,9 @@
           'Broeierij op water: hoge RV remt verdamping en Ca-transport, wat "kiepers" veroorzaakt.'
         ],
         questions: [
-          'Wat heb je gelezen over de bodem, pH en het broeiproces van de tulp?',
-          'Wat heb je geleerd dat je direct kunt koppelen aan teeltsturing of ketenuitval?'
+          'Wat heb je gelezen over bodem, pH, vernalisatie en het broeiproces?',
+          'Waar is dit goed voor (en waar niet) in de praktijk?',
+          'Wat kun jij hieruit toepassen in teeltsturing of ketenlogistiek?'
         ],
         paragraphs: [
           'Het verhaal van een snijtulp begint al lang voordat er in de kas ook maar één groen puntje boven het water uitsteekt. In oktober en november, wanneer de Nederlandse akkers afkoelen, worden de tulpenbollen geplant. Telers kiezen hierbij bewust voor goed doorlatende zand- of lichte zavelgrond met een zuurgraad (pH) tussen 6,5 en 7,2.',
@@ -846,8 +872,9 @@
         intro: 'Artificial Intelligence draait achter de schermen op enorme datacenters, gespecialiseerde AI-chips, vloeistofkoeling en hoogspanningsnetwerken.',
         why: 'Hier vloeit veel institutioneel kapitaal naartoe. Als toekomstig investment banker zie je hier het verschil tussen echte schaarste/moats en tijdelijke hype.',
         questions: [
-          'Wat heb je gelezen over de waardeketen van deze sector en waar zit de sterkste moat?',
-          'Wat heb je geleerd over kapitaalintensiteit, marges of risico’s in deze sector?'
+          'Wat is hier de sterkste moat of het grootste risico in de waardeketen?',
+          'Welk type bedrijf of schakel zou jij als eerste onderzoeken (en waarom)?',
+          'Wat neem jij hieruit mee in je investment-analyse?'
         ]
       }
     ];
@@ -1128,36 +1155,48 @@
         });
       }
 
+      // Slimme energie-vriendelijke planning:
+      // - Eerst echte rust na school/werk
+      // - Daarna focus-blokken van 25-30 min met korte herstelmomenten
+      // - Max 3-4 taken zodat je niet uitgeput raakt
       const breakMins = parseInt(state.breakMins, 10) || 45;
       const g1 = getGoalById(state.activeGoalIds[0]);
       const g2 = getGoalById(state.activeGoalIds[1]);
       const currentStory = state.aiStory || SCHOOL_STORIES[state.storyIndex % SCHOOL_STORIES.length];
       const currentSector = state.aiSector || SECTORS[state.sectorIndex % SECTORS.length];
 
+      // Volgorde: vakdoelen eerst (frisser), daarna verhaal, dan sector
       let studyTasks = [
-        { key: 'goal-0', title: `Leerdoel 1 — ${g1.title}`, trigger: `${g1.subject} • ${g1.trigger}`, actionType: 'goal', goalId: g1.id },
-        { key: 'goal-1', title: `Leerdoel 2 — ${g2.title}`, trigger: `${g2.subject} • ${g2.trigger}`, actionType: 'goal', goalId: g2.id },
-        { key: 'keten', title: `Keten leren — ${currentStory.title.split('—')[0].trim()}`, trigger: 'Lees hoofdstuk + beantwoord vragen (30 min)', actionType: 'tab', targetTab: 'school' },
-        { key: 'sector', title: `Sector leren — ${currentSector.headline.replace('Kijk eens naar ', '')}`, trigger: 'Verdiep je + beantwoord vragen (30 min)', actionType: 'tab', targetTab: 'sector' }
+        { key: 'goal-0', title: `Leerdoel 1 — ${g1.title}`, trigger: `${g1.subject} • ${g1.trigger}`, actionType: 'goal', goalId: g1.id, duration: 25 },
+        { key: 'goal-1', title: `Leerdoel 2 — ${g2.title}`, trigger: `${g2.subject} • ${g2.trigger}`, actionType: 'goal', goalId: g2.id, duration: 25 },
+        { key: 'keten', title: `Keten leren — ${currentStory.title.split('—')[0].trim()}`, trigger: 'Lees + beantwoord de terugkoppelvragen (25 min)', actionType: 'tab', targetTab: 'school', duration: 25 },
+        { key: 'sector', title: `Sector leren — ${currentSector.headline.replace('Kijk eens naar ', '')}`, trigger: 'Analyseer + schrijf kort verslag (25 min)', actionType: 'tab', targetTab: 'sector', duration: 25 }
       ];
 
       let actualBreak = breakMins;
       let cursor = lastActivityEndMins;
+      const microBreak = 8; // korte herstelpauze tussen focusblokken
 
       if (isFootballDay) {
         const footballStart = 19 * 60;
         const availableMins = footballStart - lastActivityEndMins;
-        if (availableMins < actualBreak + studyTasks.length * 30) {
-          actualBreak = Math.min(actualBreak, 30);
-          const maxTasksBeforeFootball = Math.max(1, Math.floor((availableMins - actualBreak) / 30));
-          studyTasks = studyTasks.slice(0, maxTasksBeforeFootball);
+        // Houd rekening met rust + taken + microbreaks
+        const neededPerTask = 25 + microBreak;
+        if (availableMins < actualBreak + studyTasks.length * neededPerTask) {
+          actualBreak = Math.min(actualBreak, 25);
+          const maxTasks = Math.max(1, Math.floor((availableMins - actualBreak) / neededPerTask));
+          studyTasks = studyTasks.slice(0, maxTasks);
         }
+      } else {
+        // Op gewone dagen max 3 taken om vermoeidheid te beperken
+        if (studyTasks.length > 3) studyTasks = studyTasks.slice(0, 3);
       }
 
+      // Grote herstelpauze direct na school/werk
       blocks.push({
         kind: 'break',
-        title: `Rust (${actualBreak} min)`,
-        sub: 'Pauze, eten & opladen',
+        title: `Rust & opladen (${actualBreak} min)`,
+        sub: 'Eten, lopen, even niks — dit is verplicht herstel',
         startMins: cursor,
         endMins: cursor + actualBreak,
         start: toHHMM(cursor),
@@ -1165,21 +1204,36 @@
       });
       cursor += actualBreak;
 
-      studyTasks.forEach(task => {
+      studyTasks.forEach((task, idx) => {
+        const dur = task.duration || 25;
         blocks.push({
           kind: 'study',
           key: task.key,
           title: task.title,
           sub: task.trigger,
           startMins: cursor,
-          endMins: cursor + 30,
+          endMins: cursor + dur,
           start: toHHMM(cursor),
-          end: toHHMM(cursor + 30),
+          end: toHHMM(cursor + dur),
           actionType: task.actionType,
           goalId: task.goalId,
           targetTab: task.targetTab
         });
-        cursor += 30;
+        cursor += dur;
+
+        // Korte micro-break tussen taken (niet na de laatste)
+        if (idx < studyTasks.length - 1) {
+          blocks.push({
+            kind: 'break',
+            title: `Micro-pauze (${microBreak} min)`,
+            sub: 'Even strekken, water, scherm weg — voorkomt vermoeidheid',
+            startMins: cursor,
+            endMins: cursor + microBreak,
+            start: toHHMM(cursor),
+            end: toHHMM(cursor + microBreak)
+          });
+          cursor += microBreak;
+        }
       });
 
       if (isFootballDay) {
@@ -1197,19 +1251,189 @@
       return blocks;
     }
 
+    function buildNaturalDayPlan(day, blocks) {
+      if (!blocks || blocks.length === 0) {
+        if (day.weekday === 0 || day.weekday === 6) {
+          return 'Weekend — geen vaste blokken. Pak zelf 1–2 focus-sprints als je wilt, of geniet van de rust.';
+        }
+        return 'Geen vaste lessen vandaag. Plan zelf 2–3 korte focusblokken of kijk of er werk staat.';
+      }
+
+      const lessons = blocks.filter(b => b.kind === 'lesson' || b.kind === 'work');
+      const breaks = blocks.filter(b => b.kind === 'break');
+      const study = blocks.filter(b => b.kind === 'study');
+      const football = blocks.find(b => b.kind === 'football');
+
+      const parts = [];
+
+      if (lessons.length > 0) {
+        const first = lessons[0];
+        const last = lessons[lessons.length - 1];
+        if (lessons.length === 1) {
+          parts.push(`Je hebt ${first.title.toLowerCase()} van ${first.start} tot ${first.end}.`);
+        } else {
+          parts.push(`Eerst lessen/werk van ${first.start} tot ${last.end} (${lessons.length} blokken).`);
+        }
+      }
+
+      const mainBreak = breaks.find(b => (b.endMins - b.startMins) >= 20);
+      if (mainBreak) {
+        parts.push(`Daarna ${mainBreak.start}–${mainBreak.end}: rust, eten en opladen.`);
+      }
+
+      if (study.length > 0) {
+        const studyBits = study.map(s => `${s.start} ${s.title.replace(/^Leerdoel \d+ — /, '').replace(/^Keten leren — /, 'keten: ').replace(/^Sector leren — /, 'sector: ')}`);
+        if (study.length === 1) {
+          parts.push(`Daarna focus: ${studyBits[0]}.`);
+        } else {
+          parts.push(`Daarna focusblokken: ${studyBits.join(' → ')}.`);
+        }
+      }
+
+      if (football) {
+        parts.push(`Avond: voetbal ${football.start}–${football.end}.`);
+      }
+
+      return parts.join(' ') || 'Kijk in de agenda voor de exacte blokken.';
+    }
+
+    // Cache AI-dagplannen per dag zodat we niet telkens opnieuw genereren
+    const dayPlanCache = {};
+
+    /**
+     * Geoptimaliseerde planning-prompt:
+     * - spreektaal, kort, uitvoerbaar
+     * - energie/herstel eerst, daarna focus
+     * - geen fluff, wel volgorde + tijden
+     */
+    function buildDayPlanPrompt(day, blocks, nowInfo) {
+      const scheduleLines = (blocks || []).map(b => {
+        const kindLabel = {
+          lesson: 'LES',
+          work: 'WERK',
+          break: 'RUST',
+          study: 'FOCUS',
+          football: 'VOETBAL'
+        }[b.kind] || b.kind;
+        return `- ${b.start}–${b.end} [${kindLabel}] ${b.title}${b.sub ? ` (${b.sub})` : ''}`;
+      }).join('\n');
+
+      const nowLine = nowInfo
+        ? `Huidige tijd: ${nowInfo.hhmm}${nowInfo.isSimulated ? ' (gesimuleerd)' : ''}.`
+        : '';
+
+      return [
+        'Je bent de persoonlijke dag-coach van een hbo-student (tuinbouw/agribusiness + interesse in investment banking).',
+        'Schrijf in het Nederlands een kort, helder dagplan in spreektaal — alsof je tegen hem praat.',
+        '',
+        'DOEL:',
+        '- Zoveel mogelijk zinvolle voortgang vandaag',
+        '- Zonder uitputting: eerst herstel, dan focusblokken van ~25 min',
+        '- Duidelijke volgorde: wat eerst, wat daarna, wanneer rust',
+        '',
+        'REGELS:',
+        '- Max 4–6 zinnen of korte opsomming',
+        '- Noem concrete tijden en de belangrijkste taken',
+        '- Als er lessen zijn: begin daarmee, daarna verplichte rust/eten, daarna studiefocus',
+        '- Als het al later is op de dag: focus alleen op wat NOG relevant is (niet het hele ochtendprogramma herhalen)',
+        '- Geen marketingtaal, geen "je kunt dit", gewoon: dit doe je',
+        '- Eindig met één zin over het eerstvolgende concrete blok (nu of straks)',
+        '',
+        `Datum: ${day.label} (${day.iso}).`,
+        nowLine,
+        day.holiday ? 'Let op: vakantiedag.' : '',
+        '',
+        'Agenda-blokken (vast):',
+        scheduleLines || '- (geen blokken)',
+        '',
+        'Geef uitsluitend geldige JSON terug (geen markdown):',
+        '{',
+        '  "plan": "Het dagplan in spreektaal (4-6 zinnen of korte bullets met \\n).",',
+        '  "nextAction": "Eén zin: wat je NU of als volgende moet doen.",',
+        '  "phonePush": "Max 2 korte zinnen, geschikt als telefoonmelding."',
+        '}'
+      ].filter(Boolean).join('\n');
+    }
+
+    async function generateAIDayPlan(day, blocks, nowInfo, force = false) {
+      const cacheKey = day.iso;
+      if (!force && dayPlanCache[cacheKey]) return dayPlanCache[cacheKey];
+      if (!GEMINI_WORKER_URL || GEMINI_WORKER_URL.includes('VUL_HIER')) return null;
+
+      try {
+        const response = await fetch(GEMINI_WORKER_URL.replace(/\/$/, '') + '/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'dayplan',
+            context: buildDayPlanPrompt(day, blocks, nowInfo),
+            dayIso: day.iso,
+            label: day.label
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'dayplan mislukt');
+        if (!data.plan) throw new Error('Geen plan in antwoord');
+        dayPlanCache[cacheKey] = data;
+        return data;
+      } catch (err) {
+        console.warn('AI-dagplan mislukt, gebruik lokaal plan:', err.message);
+        return null;
+      }
+    }
+
+    async function refreshDayPlanUI(day, blocks, nowInfo, forceAI = false) {
+      const planEl = document.getElementById('coach-day-plan');
+      if (!planEl) return;
+
+      const localPlan = buildNaturalDayPlan(day, blocks);
+      planEl.textContent = localPlan;
+
+      // AI-verrijking op de achtergrond (niet blokkeren)
+      const ai = await generateAIDayPlan(day, blocks, nowInfo, forceAI);
+      if (ai && ai.plan) {
+        planEl.textContent = ai.plan;
+        if (ai.nextAction) {
+          const detailEl = document.getElementById('coach-now-detail');
+          // Alleen aanvullen als er nog geen actief blok-detail is dat we willen behouden
+          if (detailEl && !detailEl.dataset.locked) {
+            detailEl.textContent = ai.nextAction;
+          }
+        }
+      }
+    }
+
+    async function forceRefreshAIDayPlan() {
+      const day = SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0];
+      const nowInfo = getEffectiveNow();
+      const blocks = buildDayBlocks(day);
+      const planEl = document.getElementById('coach-day-plan');
+      if (planEl) planEl.textContent = 'AI maakt nieuw dagplan…';
+      delete dayPlanCache[day.iso];
+      await refreshDayPlanUI(day, blocks, nowInfo, true);
+      showToast('AI-dagplan vernieuwd');
+    }
+
     function updateCoachForDay(day, blocks, nowInfo) {
       const headlineEl = document.getElementById('coach-now-headline');
       const detailEl = document.getElementById('coach-now-detail');
+      const planEl = document.getElementById('coach-day-plan');
       const startBtn = document.getElementById('coach-now-start-btn');
       if (!headlineEl || !detailEl) return;
+
+      // Lokaal plan direct, AI-plan op de achtergrond
+      if (planEl) {
+        planEl.textContent = buildNaturalDayPlan(day, blocks);
+      }
+      refreshDayPlanUI(day, blocks, nowInfo, false);
 
       const activeBlock = blocks.find(b => nowInfo.currentMins >= b.startMins && nowInfo.currentMins < b.endMins);
       const nextBlock = blocks.find(b => nowInfo.currentMins < b.startMins);
       const target = activeBlock || nextBlock || blocks[0];
 
       if (!target) {
-        headlineEl.textContent = 'Vandaag geen verplichte blokken — pak zelf een 30-minuten sprint.';
-        detailEl.textContent = 'Ga naar Schoolverhaal of Sector Leren en beantwoord 2 vragen uit je hoofd.';
+        headlineEl.textContent = 'Vandaag geen verplichte blokken — pak zelf een 25-minuten sprint.';
+        detailEl.textContent = 'Ga naar Schoolverhaal of Sector Leren en beantwoord de terugkoppelvragen.';
         return;
       }
 
@@ -1224,15 +1448,24 @@
           else {
             resetTimer();
             toggleTimer();
-            showToast('30-minutentimer gestart!');
+            showToast('Timer gestart!');
           }
         };
       }
 
+      // Alleen telefoon-melding (ntfy) bij start van een actief blok — geen browser-popup als primaire weg
       const alertKey = `${day.iso}-${target.start}-${target.title}`;
       if (activeBlock && state.lastNotifiedKey !== alertKey) {
         state.lastNotifiedKey = alertKey;
         saveState();
+        // Alleen naar telefoon via ntfy (Safari-vriendelijk)
+        if (state.ntfyTopic) {
+          sendPhoneNudge(
+            `Nu: ${target.title}`,
+            `${target.start}–${target.end} • ${target.sub}`
+          );
+        }
+        // In-app banner blijft handig op laptop/tablet
         showCoachAlert(
           `Nu ga je doen: ${target.title}`,
           `${target.start}–${target.end} • ${target.sub}`,
@@ -1252,14 +1485,20 @@
       const target = activeBlock || nextBlock || blocks[0];
 
       if (!target) {
-        showCoachAlert('Actie-seintje', 'Pak nu 30 minuten voor een schoolverhaal of sectoranalyse en schrijf op wat je geleerd hebt.', 'Open Schoolverhaal', () => switchTab('school'), forcePhone);
+        const msg = 'Pak nu 25 minuten voor een schoolverhaal of sectoranalyse en schrijf op wat je geleerd hebt.';
+        if (forcePhone) sendPhoneNudge('Actie-seintje', msg);
+        showCoachAlert('Actie-seintje', msg, 'Open Schoolverhaal', () => switchTab('school'), forcePhone);
         return;
       }
 
+      const title = `Nu ga je dit doen: ${target.title}`;
+      const body = `Tijdslot ${target.start}–${target.end} • ${target.sub}`;
+      if (forcePhone) sendPhoneNudge(title, body);
+
       showCoachAlert(
-        `Nu ga je dit doen: ${target.title}`,
-        `Tijdslot ${target.start}–${target.end} • ${target.sub}`,
-        target.actionType ? 'Start nu' : 'Start 30m timer',
+        title,
+        body,
+        target.actionType ? 'Start nu' : 'Start timer',
         () => {
           if (target.actionType === 'goal') openGoalModal(target.goalId, target.key);
           else if (target.actionType === 'tab') switchTab(target.targetTab);
@@ -1269,11 +1508,66 @@
       );
       if (forcePhone && state.ntfyTopic) {
         showToast('Seintje verstuurd naar je telefoon!');
+      } else if (forcePhone && !state.ntfyTopic) {
+        showToast('Zet eerst je ntfy-topic in Instellingen');
+        openSettingsModal();
       }
     }
 
     function startCurrentCoachBlock() {
       document.getElementById('coach-now-start-btn')?.click();
+    }
+
+    async function planTomorrow() {
+      const nextIdx = state.dayIndex + 1;
+      if (nextIdx >= SCHEDULE_DAYS.length) {
+        showToast('Geen volgende dag in de agenda');
+        return;
+      }
+      state.dayIndex = nextIdx;
+      saveState();
+      renderAgenda();
+      const day = SCHEDULE_DAYS[state.dayIndex];
+      const nowInfo = getEffectiveNow();
+      const blocks = buildDayBlocks(day);
+      showToast('Morgen wordt gepland…');
+      const ai = await generateAIDayPlan(day, blocks, nowInfo, true);
+      const plan = (ai && (ai.phonePush || ai.plan)) || buildNaturalDayPlan(day, blocks);
+      if (state.ntfyTopic) {
+        sendPhoneNudge(`Morgen: ${day.label}`, plan);
+      }
+      showToast('Morgen gepland');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function sendDayPlanToPhone() {
+      if (!state.ntfyTopic) {
+        showToast('Zet eerst je ntfy-topic in Instellingen (telefoon)');
+        openSettingsModal();
+        return;
+      }
+      const day = SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0];
+      const nowInfo = getEffectiveNow();
+      const blocks = buildDayBlocks(day);
+      const ai = await generateAIDayPlan(day, blocks, nowInfo, false);
+      const plan = (ai && (ai.phonePush || ai.plan)) || buildNaturalDayPlan(day, blocks);
+      sendPhoneNudge(`Dagplan ${day.label}`, plan);
+      showToast('Dagplan naar je telefoon gestuurd');
+    }
+
+    // Bij eerste open van de dag: eenmalig dagplan naar telefoon (als ntfy staat)
+    async function maybeSendMorningPlan() {
+      const day = SCHEDULE_DAYS[state.dayIndex] || SCHEDULE_DAYS[0];
+      const nowInfo = getEffectiveNow();
+      if (day.iso !== nowInfo.todayIso) return;
+      const key = `morning_plan_${day.iso}`;
+      if (localStorage.getItem(key)) return;
+      if (!state.ntfyTopic) return;
+      const blocks = buildDayBlocks(day);
+      const ai = await generateAIDayPlan(day, blocks, nowInfo, false);
+      const plan = (ai && (ai.phonePush || ai.plan)) || buildNaturalDayPlan(day, blocks);
+      sendPhoneNudge(`Vandaag: ${day.label}`, plan);
+      localStorage.setItem(key, '1');
     }
 
     function renderAgenda() {
@@ -1550,8 +1844,9 @@
       document.getElementById('book-content').innerHTML = (story.paragraphs || []).map(p => `<p>${escapeHTML(p)}</p>`).join('');
 
       const questions = story.questions || [
-        'Wat heb je gelezen over het proces in deze keten?',
-        'Wat heb je geleerd dat je direct kunt toepassen?'
+        'Wat heb je precies gelezen (proces, getallen, keten)?',
+        'Waar is dit goed voor / waar niet?',
+        'Wat kun jij hieruit toepassen?'
       ];
       document.getElementById('school-questions-list').innerHTML = questions.map(q => `<li>${escapeHTML(q)}</li>`).join('');
       renderReflectionsList('school');
@@ -1574,7 +1869,8 @@
 
       const questions = sector.questions || [
         'Wat is hier de sterkste moat of het grootste risico?',
-        'Wat heb je geleerd over hoe deze sector geld verdient?'
+        'Welk type bedrijf/schakel is interessant en waarom?',
+        'Wat neem jij mee in je analyse?'
       ];
       document.getElementById('sector-questions-list').innerHTML = questions.map(q => `<li>${escapeHTML(q)}</li>`).join('');
       renderWatchlist();
@@ -1619,8 +1915,9 @@
             shortName: data.title,
             takeaways: data.takeaways || [],
             questions: data.questions || [
-              'Wat heb je gelezen in dit hoofdstuk?',
-              'Wat heb je geleerd en hoe pas je dat toe?'
+              'Wat heb je precies gelezen (proces, getallen, keten)?',
+              'Waar is dit goed voor / waar niet?',
+              'Wat kun jij hieruit toepassen?'
             ]
           };
           state.aiStoryLoaded = true;
@@ -1632,7 +1929,8 @@
             ...data,
             questions: data.questions || [
               'Wat is hier de sterkste moat of het grootste risico?',
-              'Wat heb je geleerd over deze sector?'
+              'Welk type bedrijf/schakel is interessant en waarom?',
+              'Wat neem jij mee in je analyse?'
             ]
           };
           state.aiSectorLoaded = true;
@@ -1854,9 +2152,11 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       state.activeTab = 'agenda';
+
+      // Altijd starten op de echte huidige dag (en tijd)
       const realToday = getEffectiveNow().todayIso;
       const foundTodayIdx = SCHEDULE_DAYS.findIndex(d => d.iso === realToday);
-      if (foundTodayIdx !== -1 && !localStorage.getItem('zen_assistant_v5')) {
+      if (foundTodayIdx !== -1) {
         state.dayIndex = foundTodayIdx;
       }
 
@@ -1869,10 +2169,22 @@
       updateTimerUI();
       switchTab('agenda');
 
+      // Bij openen: eenmalig dagplan naar telefoon (als ntfy is ingesteld)
+      setTimeout(() => maybeSendMorningPlan(), 800);
+
+      // Elke 30 seconden klok + coach bijwerken zodat "Nu ga je dit doen" live blijft
       setInterval(() => {
         updateClocksAndDeviceLabel();
         renderAgenda();
       }, 30000);
+
+      // Extra: bij terugkomen naar de tab meteen actualiseren
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          updateClocksAndDeviceLabel();
+          renderAgenda();
+        }
+      });
     });
   </script>
 </body>
