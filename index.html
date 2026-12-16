@@ -261,6 +261,63 @@
       font-weight: 700;
     }
 
+    /* ===== App shell: betrouwbare layout zonder Tailwind-arbitrary bugs ===== */
+    #app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+      min-height: 100svh;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: #000000;
+      color: #FFFFFF;
+      position: relative;
+    }
+    body.light-mode #app-shell {
+      background-color: #FFFFFF;
+      color: #000000;
+    }
+
+    #feed-container {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      padding-left: 14px;
+      padding-right: 14px;
+      padding-top: 1.25rem;
+      padding-bottom: 6rem;
+    }
+
+    #bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 30;
+      height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 0.5rem;
+      background-color: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid #263244;
+    }
+    body.light-mode #bottom-nav {
+      background-color: rgba(255, 255, 255, 0.95);
+    }
+
+    #desktop-sidebar,
+    #laptop-right-rail {
+      display: none;
+    }
+
+    /* iPhone / smal: al gedekt hierboven */
+
     @media (min-width: 640px) {
       .sm\:items-center { align-items: center; }
       .sm\:p-4 { padding: 1rem; }
@@ -269,13 +326,13 @@
       .sm\:items-start { align-items: flex-start; }
     }
 
+    /* Tablet */
     @media (min-width: 768px) {
       .md\:flex { display: flex; }
       .md\:hidden { display: none !important; }
       .md\:inline-block { display: inline-block; }
       .md\:grid { display: grid; }
       .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .md\:grid-cols-\[210px_minmax\(0\2c 1fr\)\] { grid-template-columns: 210px minmax(0, 1fr); }
       .md\:max-w-\[960px\] { max-width: 960px; }
       .md\:bottom-6 { bottom: 1.5rem; }
       .md\:left-auto { left: auto; }
@@ -290,14 +347,25 @@
       .md\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
       .md\:columns-2 { columns: 2; }
       .md\:gap-8 { column-gap: 2rem; }
+
+      #app-shell {
+        max-width: 960px;
+        display: grid;
+        grid-template-columns: 210px minmax(0, 1fr);
+        align-items: start;
+      }
+
       #desktop-sidebar {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: space-between;
         position: sticky;
         top: 0;
         height: 100vh;
+        height: 100svh;
         border-right: 1px solid #263244;
         padding: 1.25rem;
-        flex-direction: column;
-        justify-content: space-between;
+        min-width: 0;
       }
       #desktop-sidebar nav button {
         width: 100%;
@@ -309,26 +377,67 @@
         font-size: 0.875rem;
         text-align: left;
       }
+
+      #feed-container {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+        padding-bottom: 2.5rem;
+      }
+
+      #bottom-nav {
+        display: none !important;
+      }
+
+      #coach-alert-banner {
+        left: auto;
+        right: 1rem;
+        bottom: 1.5rem;
+        width: 420px;
+        max-width: calc(100vw - 2rem);
+      }
     }
 
+    /* Laptop / groot scherm */
     @media (min-width: 1200px) {
       .xl\:flex { display: flex; }
       .xl\:hidden { display: none !important; }
       .xl\:inline-block { display: inline-block; }
       .xl\:grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
-      .xl\:grid-cols-\[240px_minmax\(0\2c 1fr\)_340px\] { grid-template-columns: 240px minmax(0, 1fr) 340px; }
       .xl\:max-w-\[1380px\] { max-width: 1380px; }
       .xl\:columns-1 { columns: 1; }
+
+      #app-shell {
+        max-width: 1380px;
+        grid-template-columns: 240px minmax(0, 1fr) 340px;
+      }
+
       #laptop-right-rail {
+        display: flex !important;
+        flex-direction: column;
+        gap: 1rem;
         position: sticky;
         top: 0;
         height: 100vh;
+        height: 100svh;
         overflow-y: auto;
         border-left: 1px solid #263244;
         padding: 1.25rem;
-        flex-direction: column;
-        gap: 1rem;
+        min-width: 0;
       }
+
+      #feed-container {
+        padding-left: 1.75rem;
+        padding-right: 1.75rem;
+      }
+    }
+
+    /* Voorkom horizontale overflow op alle schermen */
+    html, body {
+      overflow-x: hidden;
+      width: 100%;
+    }
+    #app-shell > * {
+      min-width: 0;
     }
   </style>
 </head>
@@ -2294,34 +2403,32 @@
     }
 
     function applyContrastMode() {
-      const shell = document.getElementById('app-shell');
-      const header = document.getElementById('top-header');
-      const nav = document.getElementById('bottom-nav');
       const frame = document.getElementById('agenda-frame');
 
       if (state.lightMode) {
         document.body.classList.add('light-mode');
-        shell.className = 'w-full mx-auto max-w-[480px] md:max-w-[960px] xl:max-w-[1380px] min-h-screen flex flex-col md:grid md:grid-cols-[210px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_340px] bg-[#FFFFFF] text-[#000000] relative';
-        header.className = 'sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#263244] px-4 md:px-6 h-14 flex items-center justify-between';
-        nav.className = 'md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#263244] px-2 h-16 flex items-center justify-around';
-        frame.className = 'rounded-[34px] border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] overflow-hidden divide-y divide-[#263244]';
+        if (frame) {
+          frame.className = 'rounded-[34px] border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] overflow-hidden divide-y divide-[#263244]';
+        }
         TAB_ORDER.forEach(t => {
           const btn = document.getElementById(`nav-${t}`);
+          if (!btn) return;
           btn.classList.remove('text-[#FFFFFF]');
           btn.classList.add('text-[#000000]');
         });
       } else {
         document.body.classList.remove('light-mode');
-        shell.className = 'w-full mx-auto max-w-[480px] md:max-w-[960px] xl:max-w-[1380px] min-h-screen flex flex-col md:grid md:grid-cols-[210px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_340px] bg-[#000000] text-[#FFFFFF] relative';
-        header.className = 'sticky top-0 z-30 bg-[#000000]/95 backdrop-blur-md border-b border-[#263244] px-4 md:px-6 h-14 flex items-center justify-between';
-        nav.className = 'md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#000000]/95 backdrop-blur-md border-t border-[#263244] px-2 h-16 flex items-center justify-around';
-        frame.className = 'rounded-[34px] border-2 border-[#FFFFFF] bg-[#000000] text-[#FFFFFF] overflow-hidden divide-y divide-[#263244]';
+        if (frame) {
+          frame.className = 'rounded-[34px] border-2 border-[#FFFFFF] bg-[#000000] text-[#FFFFFF] overflow-hidden divide-y divide-[#263244]';
+        }
         TAB_ORDER.forEach(t => {
           const btn = document.getElementById(`nav-${t}`);
+          if (!btn) return;
           btn.classList.remove('text-[#000000]');
           btn.classList.add('text-[#FFFFFF]');
         });
       }
+      // Layout blijft via #app-shell CSS (niet className overschrijven)
       switchTab(state.activeTab);
     }
 
